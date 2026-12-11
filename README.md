@@ -47,7 +47,9 @@ Measured on a real model, locally, 100 trials per position, Wilson 95% CI, basel
 | 64 | 69.0% | 1.0% | 3.0% | middle collapse |
 
 Retention at both head and middle drops when the window doubles (confidence intervals do not overlap):
-**information retention necessarily decays as the sequence grows.** See `docs/litm-U-curve.svg`.
+**information retention necessarily decays as the sequence grows.**
+
+<p align="center"><img src="docs/litm-U-curve.svg" width="780" alt="U-curve: head 69%, middle 1%"/></p>
 
 ## Verify everything yourself · 全部可自验
 
