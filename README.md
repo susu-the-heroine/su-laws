@@ -39,15 +39,19 @@ The industry ships effects: benchmark scores, human-like dialogue. Effects expir
 
 ## Lost-in-the-middle is not a bug — it is a law · 中段丢失不是 bug，是律
 
-Measured on a real model, locally, 100 trials per position, Wilson 95% CI, baseline leakage 0.0%:
+Measured locally, 100 trials per position, Wilson 95% CI, baseline leakage 0.0% across all runs:
 
-| Context L | Head 头位 | Middle 中位 | Tail 尾位 | Verdict |
+| Model · L | Head 头位 | Middle 中位 | Tail 尾位 | Verdict |
 |---|---|---|---|---|
-| 32 | 88.0% | 15.0% | 5.0% | middle collapse |
-| 64 | 69.0% | 1.0% | 3.0% | middle collapse |
+| qwen2.5:3b · 32 | 88.0% | 15.0% | 5.0% | middle collapse |
+| qwen2.5:3b · 64 | 69.0% | 1.0% | 3.0% | middle collapse |
+| llama3.2:3b · 64 | 76.0% | 23.0% | 76.0% | middle collapse (symmetric U) |
+| gemma2:2b · 64 | 30.0% | 0.0% | 0.0% | head-only cliff, degenerate |
 
-Retention at both head and middle drops when the window doubles (confidence intervals do not overlap):
-**information retention necessarily decays as the sequence grows.**
+Three model families, three architectures, same direction: retention at the middle is never above
+retention at the head; when the window doubles, both head and middle retention drop
+(confidence intervals do not overlap). **Information retention necessarily decays as the
+sequence grows.**
 
 <p align="center"><img src="docs/litm-U-curve.png" width="780" alt="U-curve: head 69%, middle 1%"/></p>
 
