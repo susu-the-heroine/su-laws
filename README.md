@@ -6,7 +6,7 @@
 > Author 作者：Shengjie Su 苏圣杰 (Sushuxia 苏苏侠) · Assisted by 协助：Sushuxia's DSH DeepSeek Harness
 > Contact 联系：3183921318@qq.com · Issues for reproduction & refutation
 
-[![theorems](https://img.shields.io/badge/theorems-323-green)](./docs)
+[![theorems](https://img.shields.io/badge/theorems-303-green)](./docs)
 [![verifier](https://img.shields.io/badge/verifier-Lean%204.37%20%2B%20Mathlib-blue)](./docs)
 [![license](https://img.shields.io/badge/theorems-CC%20BY%204.0-blue)](./LICENSE)
 [![license](https://img.shields.io/badge/code-MIT-green)](./LICENSE-CODE)
@@ -29,13 +29,21 @@ The industry ships effects: benchmark scores, human-like dialogue. Effects expir
 | Law · 定律 | Statement · 内容 | Proof · 证明 |
 |---|---|---|
 | Su's Zeroth Law 苏氏第零律 | A forgetting criterion Φ exists, is measurable, and is carrier-independent | ZeroLaw.lean · 6 theorems |
-| Su's First Law 苏氏第一律 | Memory decay, recovery, and interference are all bounded | 201 theorems (30 Mathlib files) |
+| Su's First Law 苏氏第一律 | Memory decay, recovery, and interference are all bounded | boundedness theorems across the Mathlib-line files in lean/ |
 | Su's Second Law 苏氏第二律 | A finite system with no external input forgets necessarily; the rate has a lower bound | SecondLaw.lean · 10 theorems |
 | Su's Third Law 苏氏第三律 | Permanent zero-forgetting / zero-drift is unreachable | ThirdLaw.lean · 6 theorems |
 | No-cloning theorem 不可克隆定理 | For \|α\| ≥ 2 no surjective copier exists | SecondLaw.lean · 5 theorems |
 
-**Total: 323 theorems, 0 sorry, all machine-verified by the Lean kernel.**
-**总计：323 条定理，0 处未证占位，全部经 Lean 内核机器验证。**
+Two distinct layers, stated separately so nothing is misread:
+
+- **Environment re-verification 环境复证**: 201 theorems across 30 legacy files, re-checked to
+  compile under Lean 4.37 + Mathlib on this machine. These are **not claimed as new proofs of
+  the laws**; they are the reproducibility baseline that the new proofs build on.
+- **New theorems 新证**: the four laws, the no-cloning theorem, the LLM context law, the
+  weight-drift detection, and the emotion/recovery/tail-budget line, machine-checked from scratch.
+
+**Total: 303 theorems, 0 sorry, all machine-verified by the Lean kernel.**
+**总计：303 条定理，0 处未证占位，全部经 Lean 内核机器验证。**
 
 ## Lost-in-the-middle is not a bug — it is a law · 中段丢失不是 bug，是律
 
@@ -46,7 +54,7 @@ Measured locally, 100 trials per position, Wilson 95% CI, baseline leakage 0.0% 
 | qwen2.5:3b · 32 | 88.0% | 15.0% | 5.0% | middle collapse |
 | qwen2.5:3b · 64 | 69.0% | 1.0% | 3.0% | middle collapse |
 | llama3.2:3b · 64 | 76.0% | 23.0% | 76.0% | middle collapse (symmetric U) |
-| gemma2:2b · 64 | 30.0% | 0.0% | 0.0% | head-only cliff, degenerate |
+| gemma2:2b · 64 | 30.0% | 0.0% | 0.0% | head-only cliff: 2B is below the format-adherence floor for this probe |
 
 Three model families, three architectures, same direction: retention at the middle is never above
 retention at the head; when the window doubles, both head and middle retention drop
@@ -58,7 +66,7 @@ sequence grows.**
 ## Verify everything yourself · 全部可自验
 
 ```bash
-# 1. All 323 theorems, one command (needs Lean 4 + Mathlib, free & open source)
+# 1. All 303 theorems, one command (needs Lean 4 + Mathlib, free & open source)
 node scripts/reproduce-all.mjs
 
 # 2. The judgment box: feed any agent's before/after snapshots
@@ -87,7 +95,7 @@ First to reproduce gets their name here: **—— waiting for the first name —
 
 ## Status · 状态（honest 诚实）
 
-- Machine-verified: 323 theorems, judgment box, U-curves. ✅
+- Machine-verified: 303 theorems, judgment box, U-curves. ✅
 - Third-party reproductions: **0**. Citations: **0**. External-system measurements: **0**.
 - These three zeros are the reason this repository exists.
 
