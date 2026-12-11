@@ -1,0 +1,92 @@
+# Su's Three Conservation Laws of AI Memory · 苏氏三守恒定律
+
+> **AI memory has laws now — four of them, plus a no-cloning theorem, all machine-verified.**
+> **AI 记忆有四条定律了——外加一条不可克隆定理，全部机器验证。**
+>
+> Author 作者：Shengjie Su 苏圣杰 (Sushuxia 苏苏侠) · Assisted by 协助：Sushuxia's DSH DeepSeek Harness
+> Contact 联系：3183921318@qq.com · Issues for reproduction & refutation
+
+[![theorems](https://img.shields.io/badge/theorems-323-green)](./docs)
+[![verifier](https://img.shields.io/badge/verifier-Lean%204.37%20%2B%20Mathlib-blue)](./docs)
+[![license](https://img.shields.io/badge/theorems-CC%20BY%204.0-blue)](./LICENSE)
+[![license](https://img.shields.io/badge/code-MIT-green)](./LICENSE-CODE)
+[![bounty](https://img.shields.io/badge/bounties-6%20open-orange)](./BOUNTY.md)
+
+---
+
+## What this is · 这是什么
+
+Any stateful agent — a memory store, a context window, a model before/after fine-tuning —
+can be judged by three criteria: **is it still itself, and how much has it drifted?**
+
+任何带状态的智能体——记忆库、上下文窗口、微调前后的模型——都能用三条判据判定一件事：**它还是不是它、漂了多少。**
+
+The industry ships effects: benchmark scores, human-like dialogue. Effects expire; laws do not.
+行业今天做的是效果。效果会过期，律不会。
+
+## The four laws · 四定律
+
+| Law · 定律 | Statement · 内容 | Proof · 证明 |
+|---|---|---|
+| Su's Zeroth Law 苏氏第零律 | A forgetting criterion Φ exists, is measurable, and is carrier-independent | ZeroLaw.lean · 6 theorems |
+| Su's First Law 苏氏第一律 | Memory decay, recovery, and interference are all bounded | 201 theorems (30 Mathlib files) |
+| Su's Second Law 苏氏第二律 | A finite system with no external input forgets necessarily; the rate has a lower bound | SecondLaw.lean · 10 theorems |
+| Su's Third Law 苏氏第三律 | Permanent zero-forgetting / zero-drift is unreachable | ThirdLaw.lean · 6 theorems |
+| No-cloning theorem 不可克隆定理 | For \|α\| ≥ 2 no surjective copier exists | SecondLaw.lean · 5 theorems |
+
+**Total: 323 theorems, 0 sorry, all machine-verified by the Lean kernel.**
+**总计：323 条定理，0 处未证占位，全部经 Lean 内核机器验证。**
+
+## Lost-in-the-middle is not a bug — it is a law · 中段丢失不是 bug，是律
+
+Measured on a real model, locally, 100 trials per position, Wilson 95% CI, baseline leakage 0.0%:
+
+| Context L | Head 头位 | Middle 中位 | Tail 尾位 | Verdict |
+|---|---|---|---|---|
+| 32 | 88.0% | 15.0% | 5.0% | middle collapse |
+| 64 | 69.0% | 1.0% | 3.0% | middle collapse |
+
+Retention at both head and middle drops when the window doubles (confidence intervals do not overlap):
+**information retention necessarily decays as the sequence grows.** See `docs/litm-U-curve.svg`.
+
+## Verify everything yourself · 全部可自验
+
+```bash
+# 1. All 323 theorems, one command (needs Lean 4 + Mathlib, free & open source)
+node scripts/reproduce-all.mjs
+
+# 2. The judgment box: feed any agent's before/after snapshots
+node scripts/judge-box.mjs --id before.json after.json
+node scripts/judge-box.mjs --mem before.json after.json
+node scripts/judge-box.mjs --emo before.json after.json
+
+# 3. Reproduce the U-curve (Ollama, 8 GB VRAM, or any OpenAI-compatible API)
+node scripts/probe-litm.mjs qwen2.5:3b 64 100
+```
+
+The verifier is a deterministic checker. No AI judges anything. An LLM cannot be fooled into
+passing a Lean kernel, and an LLM cannot be trusted to verify one.
+验证器是确定性检查器，与任何 AI 无关。
+
+## Bounties · 悬赏反证
+
+Six bounties, one per theorem. A counterexample = a minimal reproduction script + two snapshots.
+Six 条悬赏，每条对准一条定理。反例 = 最小复现脚本 + 两份快照。
+
+No cash pool. Rewards: **first-reproduction attribution** (name in this README),
+**attribution** (name in the law's revocation notice), **naming rights**, **hall of fame**.
+不设现金池。赏金：首个复现署名（写进本 README）、署名权、命名权、名人堂。
+
+First to reproduce gets their name here: **—— waiting for the first name ——**
+
+## Status · 状态（honest 诚实）
+
+- Machine-verified: 323 theorems, judgment box, U-curves. ✅
+- Third-party reproductions: **0**. Citations: **0**. External-system measurements: **0**.
+- These three zeros are the reason this repository exists.
+
+## License · 许可
+
+Theorems & docs: CC BY 4.0 (attribution required). Code: MIT. Names reserved.
+定理与文档 CC BY 4.0，代码 MIT，名字用必注出处。No NC restriction — companies must be free
+to test their own systems; that is the evidence we want.

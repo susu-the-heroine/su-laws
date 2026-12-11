@@ -1,0 +1,6 @@
+﻿node_modules/
+.lake/
+build/
+*.olean
+*.ilean
+.DS_Store
