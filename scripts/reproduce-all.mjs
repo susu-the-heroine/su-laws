@@ -1,23 +1,21 @@
 #!/usr/bin/env node
 /**
- * 三守恒 · 一键复现总入口（2026-12-12）
- * 一条命令跑完三层验证，输出总账：
- *   node reproduce-all.mjs
+ * Su's Laws — one-command reproduction (repo-local paths).
+ * Run from the repository root:
+ *   node scripts/reproduce-all.mjs
  *
- * 三层：
- *   1. Std 纯标准库线：15 文件 67 定理（verify-three.mjs）
- *   2. Mathlib 线：30 旧线文件 201 定理 + 四定律新证（verify-mathlib.mjs + laws）
- *   3. 判据箱自测：Φ_id / Φ_mem / Φ_emo 三场景（judge-box.mjs --selftest）
+ * Layers:
+ *   1-3. Lean theorem files in lean/ (Std-only files + Mathlib-line files + the five law files).
+ *        Requires Lean 4 + Mathlib; see INSTALL.md. Set LEAN_BIN/LAKE_BIN if not on PATH.
+ *   4. Judgment box self-test (Node only).
+ *   5. Retention measurement on the 3371-item benchmark (Node only, optional: set BENCH_JSON).
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
 
-const NODE = process.execPath
-const BOX = 'C:/Users/Administrator/Desktop/三守恒沙箱'
-const LEAN_BIN = process.env.USERPROFILE + '/.elan/toolchains/leanprover--lean4---v4.37.0-rc2/bin'
-const MATHLIB = 'D:/mathlib4_src/mathlib4-master'
-
-const laws = ['SecondLaw', 'ThirdLaw', 'ZeroLaw', 'ContextLaw', 'DriftLaw']
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const results = []
 let exit = 0
 
@@ -26,37 +24,44 @@ function run(label, cmd, args, opts = {}) {
   const ok = r.status === 0
   if (!ok) exit = 1
   results.push({ label, ok })
-  const tail = ((r.stdout || '') + (r.stderr || '')).split('\n').filter(Boolean).slice(-4).join(' | ')
+  const tail = ((r.stdout || '') + (r.stderr || '')).split('\n').filter(Boolean).slice(-3).join(' | ')
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}${ok ? '' : ' :: ' + tail}`)
 }
 
-// 1. Std 线
-run('Std 15 文件 67 定理', NODE, ['C:/Users/Administrator/Desktop/识胎/formal/verify-three.mjs'], { cwd: 'C:/Users/Administrator/Desktop/识胎/formal' })
+const LEAN = process.env.LEAN_BIN || 'lean'
+const LAKE = process.env.LAKE_BIN || 'lake'
+const leanDir = join(ROOT, 'lean')
 
-// 2. Mathlib 30 文件复证
-run('Mathlib 30 文件复证', NODE, [BOX + '/verify-mathlib.mjs'], { cwd: BOX })
-
-// 3. 四定律 + LLM 律 + 漂移检测（与 Mathlib 同环境逐个编译）
-for (const law of laws) {
-  const src = MATHLIB + '/' + law + '.lean'
-  const olean = MATHLIB + '/.lake/build/lib/lean/' + law + '.olean'
+// Dependency order. Std-only files first, then Mathlib-line law files.
+const order = [
+  'Core', 'Pigeonhole', 'MemoryStructure', 'MemoryClarity', 'MemoryPurity',
+  'MemoryForget', 'MemoryInterf', 'MemoryTail', 'EmotionCarrier', 'EmotionConverge',
+  'EmotionRecover', 'EmotionRecoverContinuous', 'EmotionQuotient', 'EmotionTrajectory',
+  'CarrierChain',
+  'SecondLaw', 'ThirdLaw', 'ZeroLaw', 'ContextLaw', 'DriftLaw',
+]
+for (const name of order) {
+  const src = join(leanDir, name + '.lean')
   if (!existsSync(src)) {
-    results.push({ label: law, ok: false, missing: true })
+    results.push({ label: name, ok: false })
     exit = 1
-    console.log(`FAIL  ${law} :: 源文件缺失`)
+    console.log(`FAIL  lean/${name} :: missing`)
     continue
   }
-  run(law, LEAN_BIN + '/lake.exe',
-    ['env', LEAN_BIN + '/lean.exe', '-o', olean, law + '.lean'],
-    { cwd: MATHLIB, env: { ...process.env, PATH: `${LEAN_BIN};D:/git/cmd;${process.env.PATH}` } })
+  run('lean/' + name, LAKE, ['env', LEAN, src], { cwd: ROOT })
 }
 
-// 4. 判据箱自测
-run('判据箱自测', NODE, [BOX + '/judge-box.mjs', '--selftest'], { cwd: BOX })
+// Judgment box self-test
+run('judge-box selftest', process.execPath, [join(ROOT, 'scripts', 'judge-box.mjs'), '--selftest'], { cwd: ROOT })
 
-// 5. 第二律 LLM 层实测曲线（真实 3371 评测集）
-run('保持率实测曲线（3371 库）', NODE, [BOX + '/measure-retention.mjs'], { cwd: BOX })
+// Retention measurement (optional, needs the benchmark JSON)
+const bench = process.env.BENCH_JSON || ''
+if (bench && existsSync(bench)) {
+  run('retention curve', process.execPath, [join(ROOT, 'scripts', 'measure-retention.mjs')], { cwd: ROOT })
+} else {
+  console.log('SKIP  retention curve :: set BENCH_JSON to the 3371-item benchmark path')
+}
 
 const pass = results.filter((r) => r.ok).length
-console.log(`\n总账：${pass}/${results.length} 项全绿。定理总数 323（Std 67 + Mathlib 201 + 四定律 22 + 不可克隆 5 + LLM 7 + 漂移 6 + 情绪/回复/尾预算 20）。`)
+console.log(`\n${pass}/${results.length} passed`)
 process.exit(exit)
