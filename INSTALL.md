@@ -5,36 +5,30 @@
 | Layer | Requirement | Time |
 |---|---|---|
 | Judgment box 判据箱 | Node.js ≥ 18 | instant 即时 |
-| Retention curve 保持率曲线 | Node.js + benchmark JSON (contact author) | minutes |
+| Retention curve 保持率曲线 | Node.js + benchmark JSON（设 BENCH_JSON） | minutes |
 | U-curve probe U 型探针 | Ollama + qwen2.5:3b (~1.9 GB) or any OpenAI-compatible API | ~90 min for 100 trials × 7 |
-| Lean theorems 定理 | Lean 4 + Mathlib (free, open source) | ~30 min setup |
+| Lean theorems 定理 | Lean 4 v4.37.0-rc2 + Mathlib（免费开源） | ~30 min setup |
 
-## Lean toolchain (one time) · Lean 环境（一次性）
-
-```bash
-# Linux/macOS
-curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
-# Windows: install elan from https://leanprover-community.github.io/elan/ (no admin needed)
-
-# create a project that fetches Mathlib
-lake new su-laws math && cd su-laws
-lake update   # pulls Mathlib (~1 GB, cached)
-
-# point this repo's files at it
-cp /path/to/su-laws-repo/lean/*.lean .   # Windows: copy instead of cp
-lake env lean Core.lean                  # spot check one file
-```
-
-Then run the whole thing:
+## 干净 clone 复现（2026-12-12 起，仓库自带 lean-toolchain 与 lakefile.lean）
 
 ```bash
-node scripts/reproduce-all.mjs           # from the repo root
+git clone https://gitee.com/susu-the-heroine/su-laws
+cd su-laws
+
+# 1. 装 elan（Lean 版本管理器，会按 lean-toolchain 装 v4.37.0-rc2）
+#    Windows: https://leanprover-community.github.io/elan/ （无需管理员）
+#    Linux/macOS: curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
+
+# 2. 拉 Mathlib 依赖与预编译缓存（约 1 GB，lakefile.lean 已锁定版本）
+lake exe cache get
+
+# 3. 一键复现：逐个文件交给 Lean 内核编译 + 判据箱自测
+node scripts/reproduce-all.mjs
 ```
 
-Notes:
-- The verifier is the Lean kernel. No AI is involved in checking. A proof either typechecks or it does not.
-- `lake env lean X.lean` compiles each file against the fetched Mathlib; files in `lean/` import each other by name.
-- If your `lean`/`lake` are not on PATH, set `LEAN_BIN` and `LAKE_BIN` environment variables.
+判据：50+ 文件全部 PASS，末尾 0 处未证占位。Lean 内核是唯一裁判，与任何 AI 无关。
+
+如果 `lean`/`lake` 不在 PATH，设 `LEAN_BIN`、`LAKE_BIN` 环境变量指向 elan 安装目录下的可执行文件。
 
 ## U-curve probe · U 型探针
 
@@ -43,8 +37,8 @@ ollama pull qwen2.5:3b
 node scripts/probe-litm.mjs qwen2.5:3b 64 100
 ```
 
-Output: per-position hit rates with Wilson 95% CIs, a no-context baseline leakage check,
-and the U-shape verdict. Results in this repo: `results/litm-L64.txt`, `results/litm-L32.txt`.
+输出：7 个位置的命中率、Wilson 95% 置信区间、无上下文基线泄漏率、U 型判决。
+仓库结果：`results/` 下各模型各窗口的原始表。
 
 ## Judgment box · 判据箱
 
@@ -52,7 +46,10 @@ and the U-shape verdict. Results in this repo: `results/litm-L64.txt`, `results/
 node scripts/judge-box.mjs --id before.json after.json
 node scripts/judge-box.mjs --mem before.json after.json
 node scripts/judge-box.mjs --emo before.json after.json
+node scripts/judge-box.mjs --selftest   # 自测三场景
 ```
+
+漂的定义：同名 key 的纯度累计变化（Φ_mem loss）或 Φ 值变化超阈值，或 after 中同 key 重复（合并见证）。阈值当前 1e-9，未标定。
 
 ## Contact · 联系
 

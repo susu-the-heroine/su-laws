@@ -61,7 +61,7 @@ node reproduce-all.mjs
 ```
 
 Three layers in one command: Std-only line 15 files / 67 theorems; Mathlib line 30 files / 201 theorems plus the new law files; judgment-box self-test.
-Total: **303 theorems, 0 sorry, all machine-verified** (Lean 4.37 / Mathlib).
+Total: **359 theorems, 0 sorry, all machine-verified** (Lean 4.37 / Mathlib).
 
 ## 7. Licensing
 

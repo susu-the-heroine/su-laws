@@ -45,7 +45,8 @@ const knownOrder = [
   'O8Concentration', 'O9Concentration', 'O10Concentration', 'O11Concentration',
   'O12Multistep', 'O13Multistep', 'O14Coarsening', 'O15Limit', 'O16Kernel',
   'O17Cauchy', 'O18RelaxedBridge', 'O19RealKernel', 'O20Convergence',
-  'SecondLaw', 'ThirdLaw', 'ZeroLaw', 'ContextLaw', 'DriftLaw',
+  'FirstLaw',
+  'SecondLaw', 'ThirdLaw', 'ZeroLaw', 'ContextLaw', 'DriftLaw', 'MiddleBridge',
 ]
 const onDisk = readdirSync(leanDir).filter((f) => f.endsWith('.lean')).map((f) => f.replace(/\.lean$/, ''))
 const order = [...knownOrder.filter((n) => onDisk.includes(n)), ...onDisk.filter((n) => !knownOrder.includes(n))]
