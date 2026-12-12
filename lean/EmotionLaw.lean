@@ -66,4 +66,30 @@ theorem emoCalm_mono {κ a₀ τ : ℝ} (hk0 : 0 ≤ κ) (hk1 : κ ≤ 1) (ha0 :
       _ = a₀ * (1 - κ) ^ H := by ring
   exact le_trans hm h
 
+/- 深凿点六 · 情绪秩的拓扑不变性（TDA 特例）
+   可观测秩 obsRank = 情绪序列的互异取值个数，是离散拓扑不变量：
+   时间轴重参数化（覆盖同一段时间的任一满射重排/变速采样），秩不变。
+   拉伸、变速、倒放、重复采样，都改不了秩——它只随"出现了哪些情绪值"而变。 -/
+
+/-- 可观测秩：有限序列的互异取值个数。 -/
+def obsRank {K : Type} [DecidableEq K] (xs : List K) : ℕ :=
+  (List.toFinset xs).card
+
+/-- 重参数化不变性：r 满射（时间轴覆盖不变）⇒ 秩不变。 -/
+theorem obsRank_reparam_inv {K : Type} [DecidableEq K] {n m : ℕ}
+    (f : Fin n → K) (r : Fin m → Fin n) (hr : Function.Surjective r) :
+    obsRank (List.ofFn (fun j => f (r j))) = obsRank (List.ofFn f) := by
+  classical
+  simp [obsRank]
+  congr 1
+  ext k
+  constructor
+  · intro hk
+    rcases List.mem_ofFn.mp (List.mem_toFinset.mp hk) with ⟨j, hj⟩
+    exact List.mem_toFinset.mpr (List.mem_ofFn.mpr ⟨r j, hj⟩)
+  · intro hk
+    rcases List.mem_ofFn.mp (List.mem_toFinset.mp hk) with ⟨i, hi⟩
+    rcases hr i with ⟨j, hj⟩
+    exact List.mem_toFinset.mpr (List.mem_ofFn.mpr ⟨j, by simpa [hj] using hi⟩)
+
 end EmotionLaw

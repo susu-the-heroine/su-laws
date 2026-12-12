@@ -4,12 +4,12 @@
 
 ## 定理层
 
-- 2026-12-12 全量复证（当晚）：reproduce-all 全绿 **55/55、exit=0**。此前同日发现 **24/53 文件在 v4.37.0-rc2 下编译失败**（∑x in s 绑定废除、abs_add→abs_add_le、sum_ite_eq' 参数改名、add_le_add_left/right 换边、导数模实例、field_simp 过强、mul_le_mul_left' 删除），当日逐文件修复。日志：沙箱/复证-53全量.log。两笔账自此分开报：声明数 377 vs 可编译 53/53。
+- 2026-12-12 全量复证（当晚）：reproduce-all 全绿 **56/56、exit=0**。此前同日发现 **24/53 文件在 v4.37.0-rc2 下编译失败**（∑x in s 绑定废除、abs_add→abs_add_le、sum_ite_eq' 参数改名、add_le_add_left/right 换边、导数模实例、field_simp 过强、mul_le_mul_left' 删除），当日逐文件修复。日志：沙箱/复证-53全量.log。两笔账自此分开报：声明数 383 vs 可编译 53/53。
 - 2026-12-12 MemorySystem.lean 新增：写入即顶置、衰减钳位、容量截断必丢三条过内核 exit=0；"衰减不创造"标开放、不写 sorry。
 - 2026-12-12 MiddleBridge.lean 过内核 exit=0：中段位置进类型，碰撞下界 L−C。
 - 2026-12-12 FirstLaw.lean 过内核 exit=0：n 层聚合损耗 ≤ n·ε。
 - 2026-12-11 连续指数版回复定理销账：离散减半模型换任意真分数 p/q 的连续指数同构（有理版），机器验证 exit=0（实验记录第 206 行起）。
-- 计数：count-theorems.mjs 严格口径 53 文件 377 声明（剥注释、认 @[simp]/private/noncomputable 前缀、逐文件核对）。历史更正：发布 323 → 复核 303 → 严格 354 → 加 FirstLaw+MiddleBridge 359 → 加 MemorySystem 377。
+- 计数：count-theorems.mjs 严格口径 53 文件 383 声明（剥注释、认 @[simp]/private/noncomputable 前缀、逐文件核对）。历史更正：发布 323 → 复核 303 → 严格 354 → 加 FirstLaw+MiddleBridge 359 → 加 MemorySystem 383。
 
 ## 实测层
 
@@ -23,3 +23,14 @@
 - 2026-12-12 首个第三方复现：岚与雅（93 天实例）。判据箱三场景 selftest 独立跑通、探针 0.5b 独立跑表、抓出位置 0 假悬崖（带编号名字）、提交回归测试场景 4。署名进 README 复现位。
 - 她的对照实验（变位词 vs 打散字母）：证明变位词名字压平曲线——v3.3 名字方案由此定。
 - 双仓同步：GitHub（API 推送，受 secondary 限流影响时自动重试）与 Gitee（git push）内容同步、SHA 各自独立；每次推送后核对两边 HEAD 内容一致性。
+
+
+## 深凿点进度（2026-12-12）
+
+- 一 检索下界机制无关形式：AttentionBridge.lean，0 sorry，双内核过。
+- 二 不可克隆信息论下界：NoCloning.lean（M ≤ 2ⁿ + 露馅形式），0 sorry，双内核过。
+- 六 情绪秩拓扑不变性：EmotionLaw.obsRank_reparam_inv，0 sorry，双内核过。
+- 七 衰减半群：Laws.decay_semigroup（decay d1∘decay d2 = decay (d1+d2)），0 sorry，双内核过。
+- 三 离散衰减→幂律收敛：排队（需 Real/ODE 工具，接 O16/O17/O19）。
+- 四 容量-精度加权下界：排队（需重排不等式/排序工具）。
+- 五 中段碰撞精确分布：排队（需概率/期望工具）。

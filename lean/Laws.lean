@@ -219,4 +219,30 @@ theorem third_law (m : Memory K) (d : ℕ) (k : K) :
       · simp [hk]
         exact ih
 
+/- 衰减半群（深凿点七）：连续衰减等于一次总衰减——
+   decay d1 ∘ decay d2 = decay (d1 + d2)，遗忘过程构成 ℕ 上的算子半群。 -/
+lemma clamp_clamp (s d1 d2 : ℕ) :
+    (if (if s > d1 then s - d1 else 0) > d2
+      then (if s > d1 then s - d1 else 0) - d2 else 0)
+    = (if s > d1 + d2 then s - (d1 + d2) else 0) := by
+  by_cases hbig : s > d1 + d2
+  · have h1 : s > d1 := by omega
+    have h2 : s - d1 > d2 := by omega
+    simp [hbig, h1, h2]
+    omega
+  · by_cases hmid : s > d1
+    · have hle : s - d1 ≤ d2 := by omega
+      simp [hbig, hmid, hle]
+    · simp [hbig, hmid]
+
+theorem decay_semigroup (m : Memory K) (d1 d2 : ℕ) :
+    decay (decay m d1) d2 = decay m (d1 + d2) := by
+  induction m with
+  | nil => rfl
+  | cons e m ih =>
+      simp [decay] at ih ⊢
+      constructor
+      · simpa using clamp_clamp e.strength d1 d2
+      · exact ih
+
 end SuLaws.Laws
