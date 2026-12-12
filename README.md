@@ -58,14 +58,16 @@ Measured locally, 100 trials per position, Wilson 95% CI, baseline leakage 0.0% 
 | Model · L | Head 头位 | Middle 中位 | Tail 尾位 | Verdict |
 |---|---|---|---|---|
 | qwen2.5:3b · 64 | 93.0% | 89.0% | 97.0% | shallow middle dip (中位 < 两端最高 8 点，Wilson 不重叠) |
-| qwen2.5:3b · 32 | 88.0% | 15.0% | 5.0% | 旧带编号名，待 v3.3 重跑 |
-| llama3.2:3b · 64 | 76.0% | 23.0% | 76.0% | 旧带编号名，待 v3.3 重跑 |
-| gemma2:2b · 64 | 30.0% | 0.0% | 0.0% | head-only cliff: 2B is below the format-adherence floor for this probe（同上待重跑） |
+| llama3.2:3b · 64 | 100.0% | 100.0% | 97.0% | no collapse（v3.3 干净名字，全档 97–100；基线泄漏 2.0%） |
+| qwen2.5:3b · 32 | 98.0% | 95.0% | 99.0% | shallow dip 4 点（v3.3 干净名字） |
+| gemma2:2b · 64 | 94.0% | 88.0% | 94.0% | shallow dip 6 点（v3.3 干净名字；旧表的 format-floor 悬崖也是编号名的坑） |
 
 The deep U in the earlier table was inflated by digit-indexed fact names (α116 → model
-answers "116"). With clean names the collapse is a shallow dip, not a cliff: the
-phenomenon is real, the amplitude was exaggerated by the old names. **We report the
-shallow dip as measured; the laws do not depend on the curve's depth.**
+answers "116"). With clean names: qwen2.5:3b shows a shallow 8-point middle dip;
+llama3.2:3b shows no dip at all. Middle collapse is a per-model, per-config
+phenomenon, not a universal one — we report it that way. **The laws do not depend
+on the curve's shape or depth; the bridge theorem states where collapse must land
+when a budget forces one, not that every model must collapse.**
 
 <p align="center"><img src="docs/litm-U-curve.png" width="780" alt="shallow middle dip: head 93%, middle 89%, tail 97%"/></p>
 
