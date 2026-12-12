@@ -6,8 +6,8 @@
  定理：
    1. write_overwrites   写入即顶置：新写的键立刻能召回，且召回的是新条目
    2. clamp_pos          衰减钳位：衰减后强度仍为正的，衰减前必为正
-   3. decay_no_creation  衰减不创造记忆：衰减后召回的键，衰减前必能召回
-   4. evicted_lost       容量截断必丢记忆：排位在容量 C 之后的条目，召回丢失 -/
+   3. evicted_lost       容量截断必丢记忆：排位在容量 C 之后的条目，召回丢失
+   （decay_no_creation 衰减不创造记忆：开放条目，未入定理计数） -/
 
 import Mathlib
 

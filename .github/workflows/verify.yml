@@ -1,0 +1,185 @@
+# 三守恒定律仓库 · 机器验证流水线（GitHub Actions）
+#
+# 两个 job：
+#   light —— 每次 push / PR 都跑，纯 Node，10 秒级，不放行任何红。
+#   heavy —— 只由 schedule（每周一次）和 workflow_dispatch（手动）触发，
+#            跑 Lean 4.37.0-rc2 全量编译。
+#
+# ⚠️ heavy 的首次运行要几十分钟（mathlib cache 下载 + 59 个文件逐个过 Lean 内核）。
+#    第二次起靠 mathlib 自己的云端缓存 + GitHub 的 toolchain 缓存，仍然要十几分钟。
+#    所以 heavy 绝不挂在 push 上——每次提交都等几十分钟的流水线没人会跑。
+#    需要"每次提交都被验证"的那一层，就是 light。
+#
+# 本仓库不是 lake 包（REPRO-ONEPAGE 第一段写死：`lake build` 会直接报错），
+# 所以 heavy 不跑 lake build，而是照 docs/REPRO-ONEPAGE.md §3 的路子：
+# 用 MATHLIB_DIR 指向已装好缓存的 mathlib 源码，让 scripts/reproduce-all.mjs
+# 对 59 个文件逐个调用 `lake env lean`。
+
+name: verify
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+  schedule:
+    # 每周一 03:17 UTC（北京时间 11:17）。错开整点，避开 GitHub 的排队高峰。
+    - cron: "17 3 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  # ─────────────────────────────────────────────────────────────
+  # job 1 · 轻量（必跑）
+  # 判据：输出必须命中脚本真实打印的关键词，不是"跑完没报错"。
+  # 这里刻意断言 59 个文件 / 400 条声明——加定理就同步改这两行，
+  # 改不动就说明计数脚本或 lean/ 被动过，这一行是回归闸，不是装饰。
+  # ─────────────────────────────────────────────────────────────
+  light:
+    name: 轻量验证 · 计数 / 判据箱 / 公理检查（每次提交必跑）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 定理计数（count-theorems）
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$(node scripts/count-theorems.mjs)"
+          printf '%s\n' "$out"
+          # 期望结尾形如：--- 文件 60 个，声明合计 416
+          # 不钉死具体数字：定理还在往里加，硬编码会让每次加定理都变红。
+          # 钉的是结构 + 下限——文件数只增不减，删定理就掉到下限以下，那才是真事故。
+          summary="$(printf '%s\n' "$out" | tail -n 1)"
+          echo "$summary" | grep -Eq '^--- 文件 [0-9]+ 个，声明合计 [0-9]+$'
+          files="$(echo "$summary" | sed -E 's/^--- 文件 ([0-9]+) 个.*/\1/')"
+          decls="$(echo "$summary" | sed -E 's/.*声明合计 ([0-9]+)$/\1/')"
+          # 每个文件都必须出现在表里（防止某文件被脚本静默跳过）
+          rows="$(printf '%s\n' "$out" | grep -c ': [0-9]\+$' || true)"
+          test "$rows" -eq "$files"
+          test "$files" -ge 59
+          test "$decls" -ge 400
+          echo "OK: $files 个文件 / $decls 条声明（下限 59 / 400）"
+
+      - name: 判据箱自测（judge-box --selftest）
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$(node scripts/judge-box.mjs --selftest)"
+          printf '%s\n' "$out"
+          # 4 个场景，每个场景一份报告
+          grep -q '场景1 · 恒等更新' <<<"$out"
+          grep -q '场景2 · 微调 10%' <<<"$out"
+          grep -q '场景3 · 记忆衰减+合并' <<<"$out"
+          grep -q '场景4 · 诗岚反例（同key合并）' <<<"$out"
+          # 场景 1 必须判零漂移；场景 2/4 必须判漂了（否则 verdict() 回退了）
+          grep -q '判决  : 还是它（零漂移）' <<<"$out"
+          test "$(printf '%s\n' "$out" | grep -c '判决  : 漂了' || true)" -eq 3
+          # 律挂钩审计：Φ 判决 ↔ 定理编号的对应关系，缺失即失败
+          test "$(printf '%s\n' "$out" | grep -c '^律挂钩: Φ_id → Laws.zero_law' || true)" -eq 4
+          grep -q '律挂钩审计: PASS' <<<"$out"
+          echo "OK: 4 场景 + 律挂钩审计 PASS"
+
+      - name: 公理检查器自测（axiom-check --selftest）
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$(node scripts/axiom-check.mjs --selftest)"
+          printf '%s\n' "$out"
+          # 5 个场景全 PASS，场景 5 是第三律首命中反例的回归
+          test "$(printf '%s\n' "$out" | grep -c '^PASS' || true)" -eq 5
+          grep -q '^PASS  场景5 · 第三律首命中反例回归' <<<"$out"
+          grep -q 'axiom-check selftest 5/5 通过' <<<"$out"
+          echo "OK: 5/5 公理判定场景"
+
+  # ─────────────────────────────────────────────────────────────
+  # job 2 · 重型（定时 / 手动）
+  # 首次几十分钟：下载 mathlib 预编译缓存（约 1–2 GB）+ 59 个文件逐个编译。
+  # continue-on-error: false —— 编译失败必须让 job 红，不许静默通过。
+  # ─────────────────────────────────────────────────────────────
+  heavy:
+    name: 重型验证 · Lean 4.37.0-rc2 全量编译 59 文件（定时 / 手动）
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: false
+    timeout-minutes: 300
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 装 elan，按 lean-toolchain 钉到 Lean 4.37.0-rc2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          # 版本不写死在 YAML 里，读仓库的 lean-toolchain（leanprover/lean4:v4.37.0-rc2）
+          elan toolchain install "$(cat lean-toolchain)"
+          elan default "$(cat lean-toolchain)"
+          lean --version | tee lean-version.txt
+          grep -q '4.37.0-rc2' lean-version.txt
+
+      - name: 克隆 mathlib 并拉预编译缓存（lake exe cache get）
+        shell: bash
+        run: |
+          set -euo pipefail
+          # mathlib 的 lean-toolchain 必须和本仓库一致，否则 olean 版本对不上。
+          # 优先同名 tag；tag 不存在时退到 v4.37.0（lakefile.lean 锁的那个版本）。
+          git clone --depth 1 --branch v4.37.0-rc2 \
+            https://github.com/leanprover-community/mathlib4.git mathlib4 \
+            || git clone --depth 1 --branch v4.37.0 \
+              https://github.com/leanprover-community/mathlib4.git mathlib4
+          cd mathlib4
+          echo "mathlib commit: $(git rev-parse HEAD)"
+          echo "mathlib toolchain: $(cat lean-toolchain)"
+          # 这一步就是“缓存 mathlib”：拉 LEAN 已编译好的 oleans，跳过本地编译 mathlib。
+          # 约 1–2 GB，首次 10–20 分钟；不额外挂 actions/cache —— mathlib 的
+          # .lake 目录动辄数 GB，塞进 GitHub 缓存只会卡在上传那一步。
+          lake exe cache get
+
+      - name: 全量复证（reproduce-all：59 个 lean 文件 + 两个自测）
+        shell: bash
+        continue-on-error: false
+        env:
+          MATHLIB_DIR: ${{ github.workspace }}/mathlib4
+        run: |
+          set -euo pipefail
+          export LEAN_BIN="$HOME/.elan/bin/lean"
+          export LAKE_BIN="$HOME/.elan/bin/lake"
+          node scripts/reproduce-all.mjs 2>&1 | tee reproduce.log
+          tail -n 3 reproduce.log
+          # 期望最后一行：61/61 passed（59 个 lean 文件 + judge-box + axiom-check）
+          grep -Eq '^[0-9]+/[0-9]+ passed$' reproduce.log
+          if grep -q '^FAIL' reproduce.log; then
+            echo "有 FAIL 行，复现失败"
+            grep '^FAIL' reproduce.log
+            exit 1
+          fi
+
+      - name: 上传复现日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reproduce-log
+          path: |
+            reproduce.log
+            lean-version.txt
+          if-no-files-found: warn

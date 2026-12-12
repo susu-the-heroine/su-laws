@@ -1,0 +1,104 @@
+# 三守恒定律仓库 · 机器验证流水线（Gitee Go）
+#
+# 对应 GitHub 侧 .github/workflows/verify.yml，这一份只跑轻量 job：
+# 定理计数 + 判据箱自测 + 公理检查器自测。纯 Node，十秒级，每次 push / PR 必跑。
+#
+# 为什么 Gitee 侧不放重型 job（Lean 4.37.0-rc2 全量编译 59 文件）：
+#   1. Gitee 云端构建节点的临时磁盘和单次时长顶不住 —— mathlib 的预编译缓存
+#      就有 1–2 GB，59 个文件逐个过 Lean 内核还要几十分钟；
+#   2. 免费额度是单仓库 200 分钟 / 每月 500 分钟，一次重型就能吃掉大半；
+#   3. 云端节点每次都是干净的，缓存跨不过构建，等于每次都从零来。
+# 要跑重型只能自建主机（管理 → 主机管理 → 新建主机组 → 注册一台 8 核 / 16 GB 内存 /
+# 30 GB 空闲磁盘的 Linux 机器），用主机任务插件把那段脚本挂上去：
+#
+#   - step: shell@agent
+#     name: verify_heavy
+#     displayName: Lean 全量编译（59 文件）
+#     hostGroupID: <你在主机管理里建的主机组 ID>
+#     script: |
+#       set -e
+#       curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y
+#       export PATH="$HOME/.elan/bin:$PATH"
+#       elan toolchain install "$(cat lean-toolchain)"
+#       git clone --depth 1 --branch v4.37.0-rc2 \
+#         https://github.com/leanprover-community/mathlib4.git mathlib4
+#       (cd mathlib4 && lake exe cache get)
+#       MATHLIB_DIR="$PWD/mathlib4" node scripts/reproduce-all.mjs
+#
+# 那条脚本和 GitHub 侧 heavy job 完全一致：先 elan 装 4.37.0-rc2，
+# 再拉 mathlib 预编译缓存，最后让 reproduce-all 逐个文件编译。
+# 注意：本仓库不是 lake 包，不要试图用 `lake build`。
+
+version: '1.0'
+name: verify
+displayName: 机器验证 · 计数 / 判据箱 / 公理检查
+
+triggers:
+  # push 触发。precise = 精确匹配分支名；两条都写，默认分支是哪条都能命中。
+  push:
+    branches:
+      precise:
+        - master
+        - main
+  # PR 触发。Gitee 的 key 是 pr，不是 pull_request。
+  pr:
+    branches:
+      precise:
+        - master
+        - main
+  # 定时兜底：每周一 11:17（北京时间）。Gitee 的 cron 是 6 段：秒 分 时 日 月 周，
+  # 和 GitHub Actions 的 5 段不一样，别直接抄。
+  schedule:
+    - cron: '0 17 11 * * 1'
+
+stages:
+  - stage: light
+    displayName: 轻量验证（每次提交必跑）
+    strategy: naturally
+    trigger: auto
+    steps:
+      # ── 第 1 步：59 个文件 / 400 条声明 ──
+      # 期望结尾：--- 文件 59 个，声明合计 400
+      # 加定理就同步改这两行数字；改不动说明计数脚本或 lean/ 被动过，这是回归闸。
+      - step: build@nodejs
+        name: count_theorems
+        displayName: 定理计数（count-theorems）
+        nodeVersion: 16.20.2
+        commands:
+          - |
+            set -e
+            node scripts/count-theorems.mjs | tee count.log
+            grep -q '文件 59 个' count.log
+            grep -q '声明合计 400' count.log
+            test "$(grep -c ': [0-9]\+$' count.log)" -eq 59
+
+      # ── 第 2 步：判据箱 4 场景 + 律挂钩审计 ──
+      # 期望：场景 1 判"还是它（零漂移）"，场景 2/3/4 判"漂了"，
+      #       4 份报告都带律挂钩行，最后一行"律挂钩审计: PASS"。
+      - step: build@nodejs
+        name: judge_box_selftest
+        displayName: 判据箱自测（judge-box --selftest）
+        nodeVersion: 16.20.2
+        commands:
+          - |
+            set -e
+            node scripts/judge-box.mjs --selftest | tee judge.log
+            grep -q '场景1 · 恒等更新' judge.log
+            grep -q '判决  : 还是它（零漂移）' judge.log
+            test "$(grep -c '判决  : 漂了' judge.log)" -eq 3
+            test "$(grep -c '^律挂钩: Φ_id → Laws.zero_law' judge.log)" -eq 4
+            grep -q '律挂钩审计: PASS' judge.log
+
+      # ── 第 3 步：公理检查器 5 场景 ──
+      # 期望最后一行：axiom-check selftest 5/5 通过
+      - step: build@nodejs
+        name: axiom_check_selftest
+        displayName: 公理检查器自测（axiom-check --selftest）
+        nodeVersion: 16.20.2
+        commands:
+          - |
+            set -e
+            node scripts/axiom-check.mjs --selftest | tee axiom.log
+            test "$(grep -c '^PASS' axiom.log)" -eq 5
+            grep -q '^PASS  场景5 · 第三律首命中反例回归' axiom.log
+            grep -q 'axiom-check selftest 5/5 通过' axiom.log
