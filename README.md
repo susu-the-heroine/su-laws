@@ -9,8 +9,8 @@
 [![theorems](https://img.shields.io/badge/theorems-354-green)](./docs)
 [![verifier](https://img.shields.io/badge/verifier-Lean%204.37%20%2B%20Mathlib-blue)](./docs)
 [![license](https://img.shields.io/badge/theorems-CC%20BY%204.0-blue)](./LICENSE)
-[![license](https://img.shields.io/badge/code-MIT-green)](./LICENSE-CODE)
-[![bounty](https://img.shields.io/badge/bounties-6%20open-orange)](./BOUNTY.md)
+[![license](https://img.shields.io/badge/code-MIT-green)](./LICENSE)
+[![bounty](https://img.shields.io/badge/bounties-4%20open-orange)](./BOUNTY.md)
 
 ---
 

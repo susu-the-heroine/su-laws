@@ -8,7 +8,12 @@
  */
 import { readFileSync } from 'node:fs'
 
-const data = JSON.parse(readFileSync('C:/Users/Administrator/Desktop/t2_big_clean.json', 'utf8'))
+const benchPath = process.env.BENCH_JSON || ''
+if (!benchPath) {
+  console.log('SKIP  未设 BENCH_JSON（3371 条库出处未记录，默认不打包；设 BENCH_JSON=<路径> 后重跑）')
+  process.exit(0)
+}
+const data = JSON.parse(readFileSync(benchPath, 'utf8'))
 const libs = Array.isArray(data) ? data : (data.lib || data.libs || data.library || [])
 const qs = data.qs || data.questions || []
 console.log(`库 ${libs.length} 条，问句 ${qs.length} 条`)

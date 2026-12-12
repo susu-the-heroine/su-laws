@@ -113,7 +113,8 @@ function verdict(id, mem, emo) {
   const same =
     (id?.moved ?? 0) === 0 &&
     (mem?.loss ?? 0) < EPS &&
-    (emo?.meanAbsDiff ?? 0) < EPS
+    (emo?.meanAbsDiff ?? 0) < EPS &&
+    (mem?.mergedWitness?.length ?? 0) === 0 // 合并见证进判决：有撞 key 就判漂
   return same ? '还是它（零漂移）' : '漂了'
 }
 
@@ -154,10 +155,10 @@ function selftest() {
            [{ key: 'a', purity: 0.9 }, { key: 'b', purity: 0.8 }]),
     phiEmo([0.2, 0.1, 0.05], [0.2, 0.1, 0.05]))
 
-  // 场景 3：记忆衰减 + 两条撞 key（第二律见证）
+  // 场景 3：记忆衰减 + 两条撞 key（第二律见证，after 里同 key 重复，自测必走到该分支）
   report('场景3 · 记忆衰减+合并', phiId(before, before),
     phiMem([{ key: 'x1', purity: 0.9 }, { key: 'x2', purity: 0.85 }, { key: 'y', purity: 0.7 }],
-           [{ key: 'x1', purity: 0.5 }, { key: 'x2', purity: 0.5 }, { key: 'z', purity: 0.1 }]),
+           [{ key: 'x', purity: 0.5 }, { key: 'x', purity: 0.5 }, { key: 'z', purity: 0.1 }]),
     phiEmo([0.2, 0.1, 0.05], [0.19, 0.12, 0.04]))
 }
 
