@@ -89,5 +89,7 @@ if (bench && existsSync(bench)) {
 }
 
 const pass = results.filter((r) => r.ok).length
+const leanCount = results.filter((r) => r.label.startsWith('lean/')).length
 console.log(`\n${pass}/${results.length} passed`)
+console.log(`组成：lean 文件 ${leanCount} 项 + judge-box 自测 1 项 + axiom-check 自测 1 项 = ${results.length} 项`)
 process.exit(exit)
