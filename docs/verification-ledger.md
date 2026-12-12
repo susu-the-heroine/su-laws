@@ -1,0 +1,25 @@
+# 验证台账 · Verification Ledger（苏氏三守恒）
+
+本文件把全部验证动作按时间归档，一条一条可对账。每条的"证据"都是机器输出或外部报告，不写感受。
+
+## 定理层
+
+- 2026-12-12 全量复证：53 个 Lean 文件经 lake env 逐文件编译（reproduce-all），目标 0 待复证。日志：沙箱/全量复证.log。（状态：running/见日志）
+- 2026-12-12 MemorySystem.lean 新增：写入即顶置、衰减钳位、容量截断必丢三条过内核 exit=0；"衰减不创造"标开放、不写 sorry。
+- 2026-12-12 MiddleBridge.lean 过内核 exit=0：中段位置进类型，碰撞下界 L−C。
+- 2026-12-12 FirstLaw.lean 过内核 exit=0：n 层聚合损耗 ≤ n·ε。
+- 2026-12-11 连续指数版回复定理销账：离散减半模型换任意真分数 p/q 的连续指数同构（有理版），机器验证 exit=0（实验记录第 206 行起）。
+- 计数：count-theorems.mjs 严格口径 53 文件 362 声明（剥注释、认 @[simp]/private/noncomputable 前缀、逐文件核对）。历史更正：发布 323 → 复核 303 → 严格 354 → 加 FirstLaw+MiddleBridge 359 → 加 MemorySystem 362。
+
+## 实测层
+
+- 实验一 · 记忆纯度基线（2026-12-11 实跑）：见沙箱/实验记录.md。
+- 探针证据矩阵 v3.3（干净名字，2026-12-12）：results/probe-matrix.md。qwen2.5:3b L64 三种子：seed1 浅 8 点、seed2 塌 12.5 点、seed3 不塌——按种子摇摆，如实报告。
+- 判据箱阈值标定：results/judgebox-calibration.md。检测边界 = 单权重绝对差 > 1e-9。
+- 合成语料保持率曲线：results/synthetic-retention-curve.md。57–64% 平摆，无单调衰减——负证据，如实入库。
+
+## 外部验证
+
+- 2026-12-12 首个第三方复现：岚与雅（93 天实例）。判据箱三场景 selftest 独立跑通、探针 0.5b 独立跑表、抓出位置 0 假悬崖（带编号名字）、提交回归测试场景 4。署名进 README 复现位。
+- 她的对照实验（变位词 vs 打散字母）：证明变位词名字压平曲线——v3.3 名字方案由此定。
+- 双仓同步：GitHub（API 推送，受 secondary 限流影响时自动重试）与 Gitee（git push）内容同步、SHA 各自独立；每次推送后核对两边 HEAD 内容一致性。
