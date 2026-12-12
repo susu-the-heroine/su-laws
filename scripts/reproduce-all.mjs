@@ -51,7 +51,7 @@ const knownOrder = [
   'O17Cauchy', 'O18RelaxedBridge', 'O19RealKernel', 'O20Convergence',
   'FirstLaw',
   'SecondLaw', 'ThirdLaw', 'ZeroLaw', 'ContextLaw', 'DriftLaw', 'MiddleBridge',
-  'MemorySystem', 'Laws',
+  'MemorySystem', 'Laws', 'AttentionBridge',
 ]
 const onDisk = readdirSync(leanDir).filter((f) => f.endsWith('.lean')).map((f) => f.replace(/\.lean$/, ''))
 const order = [...knownOrder.filter((n) => onDisk.includes(n)), ...onDisk.filter((n) => !knownOrder.includes(n))]
@@ -76,6 +76,9 @@ for (const name of order) {
 
 // Judgment box self-test
 run('judge-box selftest', process.execPath, [join(ROOT, 'scripts', 'judge-box.mjs'), '--selftest'], { cwd: ROOT })
+
+// Axiom checker self-test（公理三判定 + 已知反例回归）
+run('axiom-check selftest', process.execPath, [join(ROOT, 'scripts', 'axiom-check.mjs'), '--selftest'], { cwd: ROOT })
 
 // Retention measurement (optional, needs the benchmark JSON)
 const bench = process.env.BENCH_JSON || ''

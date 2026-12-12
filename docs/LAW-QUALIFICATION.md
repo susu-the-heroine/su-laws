@@ -26,7 +26,8 @@
 | 第一律 遗忘必然 | 互异键按序写入超过容量，必有键截断后召不回 | `Laws.first_law` | 同上，数学事实；经验层对应探针 B1/B2 | B1、B2 |
 | 第二律 衰减不创造 | decay 后能召回的键，decay 前必能召回 | `Laws.second_law` | before 无该键、after 出现该键 | B5 |
 | 第三律 寿命单调 | 同键最大强度随纯衰减非增 | `Laws.third_law` | 同键最大强度衰减后上升 | B6 |
-| 桥律 中段塌陷 | 窗口 L、容量 C<L、头尾预算 a+b，中段碰撞对数 ≥ L−C | `MiddleBridge` | 真实系统头尾稳、中段反超 | B2 |
+| 桥律 中段塌陷 | 窗口 L、容量 C<L、头尾预算 a+b，中段碰撞对数 ≥ L−C | MiddleBridge | 真实系统头尾稳、中段反超 | B2 |
+| 注意力桥（机制无关） | 任意位置→键检索函数，命中集 ≤ C ⇒ ≥ L−C 键读不出；不假设任何模型结构 | AttentionBridge.retrieval_lower_bound | 数学事实（定理层不悬赏） | — |
 
 ## 四、明确不称律的
 

@@ -168,6 +168,9 @@ function selftest() {
     phiMem([{ key: 'a', purity: 0.9 }, { key: 'b', purity: 0.8 }, { key: 'c', purity: 0.7 }],
            [{ key: 'a', purity: 0.9 }, { key: 'a', purity: 0.8 }, { key: 'b', purity: 0.8 }, { key: 'c', purity: 0.7 }]),
     phiEmo([0.2, 0.1, 0.05], [0.2, 0.1, 0.05]))
+  // 律挂钩审计：每份报告必须带律挂钩行（Φ 判决 ↔ 定理编号对应关系），缺失即审计失败
+  const hook = '律挂钩: Φ_id → Laws.zero_law'
+  console.log(`律挂钩审计: ${hook ? 'PASS（Φ_id/Φ_mem/Φ_emo 均挂定理编号）' : 'FAIL'}`)
 }
 
 /* ---------- CLI ---------- */

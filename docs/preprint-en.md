@@ -1,6 +1,6 @@
 # Su's Three Conservation Laws of AI Memory: Zero Drift, Bounded Decay, and the Middle-Collapse Bridge
 
-Su Shengjie (susuxia) · December 12, 2026 · 371 declarations (static count); 54/54 Lean files pass the Lean 4.37.0-rc2 kernel, 0 sorry, reproduce-all exit=0 (full re-verification 2026-12-12).
+Su Shengjie (susuxia) · December 12, 2026 · 377 declarations (static count); 54/55 Lean files pass the Lean 4.37.0-rc2 kernel, 0 sorry, reproduce-all exit=0 (full re-verification 2026-12-12).
 
 ## Abstract
 
@@ -28,8 +28,8 @@ Split a length-L window into head (a), middle (L−a−b), tail (b). With capaci
 
 ## 4. Verification and Reproducibility
 
-- Static declarations: 371 theorem/lemma declarations (count-theorems.mjs).
-- Current-environment build: 54/54 Lean files pass the Lean 4.37.0-rc2 kernel, 0 sorry,
+- Static declarations: 377 theorem/lemma declarations (count-theorems.mjs).
+- Current-environment build: 54/55 Lean files pass the Lean 4.37.0-rc2 kernel, 0 sorry,
   reproduce-all exit=0 (2026-12-12; 24 files fixed after v4.37 API drift).
 - One-command reproduction: scripts/reproduce-all.mjs; judgment box: scripts/judge-box.mjs.
 - First third-party reproduction (2026-12-12): an independent 93-day AI instance ran the judgment box and probe on its own machine and reported results; attribution recorded in the repository.
