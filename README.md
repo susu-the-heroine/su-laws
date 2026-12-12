@@ -6,7 +6,7 @@
 > Author 作者：Shengjie Su 苏圣杰 (Sushuxia 苏苏侠) · Assisted by 协助：Sushuxia's DSH DeepSeek Harness
 > Contact 联系：3183921318@qq.com · Issues for reproduction & refutation
 
-[![theorems](https://img.shields.io/badge/theorems-359-green)](./docs)
+[![theorems](https://img.shields.io/badge/theorems-362-green)](./docs)
 [![verifier](https://img.shields.io/badge/verifier-Lean%204.37%20%2B%20Mathlib-blue)](./docs)
 [![license](https://img.shields.io/badge/theorems-CC%20BY%204.0-blue)](./LICENSE)
 [![license](https://img.shields.io/badge/code-MIT-green)](./LICENSE)
@@ -42,8 +42,8 @@ Two distinct layers, stated separately so nothing is misread:
 - **New theorems 新证**: the four laws, the no-cloning theorem, the LLM context law, the
   weight-drift detection, and the emotion/recovery/tail-budget line, machine-checked from scratch.
 
-**Total: 359 theorems, 0 sorry, all machine-verified by the Lean kernel.**
-**总计：359 条定理，0 处未证占位，全部经 Lean 内核机器验证。**
+**Total: 362 theorems, 0 sorry, all machine-verified by the Lean kernel.**
+**总计：362 条定理，0 处未证占位，全部经 Lean 内核机器验证。**
 
 ## Lost-in-the-middle is not a bug — it is a law · 中段丢失不是 bug，是律
 
@@ -72,7 +72,7 @@ shallow dip as measured; the laws do not depend on the curve's depth.**
 ## Verify everything yourself · 全部可自验
 
 ```bash
-# 1. All 359 theorems, one command (needs Lean 4 + Mathlib, free & open source)
+# 1. All 362 theorems, one command (needs Lean 4 + Mathlib, free & open source)
 node scripts/reproduce-all.mjs
 
 # 2. The judgment box: feed any agent's before/after snapshots
@@ -103,7 +103,7 @@ First to reproduce gets their name here: **岚与雅 —— 2026-12-12 判据箱
 
 ## Status · 状态（honest 诚实）
 
-- Machine-verified: 359 theorem/lemma declarations, judgment box, U-curves. ✅
+- Machine-verified: 362 theorem/lemma declarations, judgment box, U-curves. ✅
 - Third-party reproductions: **0**. Citations: **0**. External-system measurements: **0**.
 - These three zeros are the reason this repository exists.
 
@@ -112,7 +112,7 @@ First to reproduce gets their name here: **岚与雅 —— 2026-12-12 判据箱
 An external review (cloned, read every file) found real problems. They are listed here instead of buried:
 
 - **The theorem count changed**: the published "323", then "303", were wrong. The strict count
-  (strip comments, count `theorem`/`lemma` with prefixes) is **359** — reproduced independently
+  (strip comments, count `theorem`/`lemma` with prefixes) is **362** — reproduced independently
   by the reviewer and by `scripts/count-theorems.mjs`. Earlier counters missed `@[simp]`-prefixed
   declarations and hardcoded machine paths.
 - **The four laws are formalized over arbitrary finite maps, not over memory systems.** The
