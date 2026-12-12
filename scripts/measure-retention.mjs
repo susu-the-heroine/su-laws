@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 第二律 · LLM 层实测：信息保持率随库规模 L 增长必然衰减（2026-12-12）
- * 用真实评测集（3371 条爬取库 + 197 问句，含金标准位置 pos）：
+ * 用真实评测集（3331 条爬取库 + 197 问句，含金标准位置 pos）：
  * 检索器 = 字符 bigram 重合度（自研文本检索代理，与识海检索同构）；
  * 把前 L 条放进库，问句的答案种在 pos[0]，测 top-1 命中率。
  * 输出：L → 保持率曲线 + 与理论界 k^C/k^L 的对照。
@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs'
 
 const benchPath = process.env.BENCH_JSON || ''
 if (!benchPath) {
-  console.log('SKIP  未设 BENCH_JSON（3371 条库出处未记录，默认不打包；设 BENCH_JSON=<路径> 后重跑）')
+  console.log('SKIP  未设 BENCH_JSON（3331 条库出处未记录，默认不打包；设 BENCH_JSON=<路径> 后重跑）')
   process.exit(0)
 }
 const data = JSON.parse(readFileSync(benchPath, 'utf8'))

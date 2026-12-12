@@ -18,7 +18,11 @@ const trials = parseInt(process.argv[4] || '40', 10)
 const seed = parseInt(process.argv[5] || '1', 10)
 const which = process.argv[6] || 'both'
 const BASE = 'http://127.0.0.1:11434'
-const BENCH = process.env.BENCH_JSON || 'C:/Users/Administrator/Desktop/t2_big_clean.json'
+const BENCH = process.env.BENCH_JSON || ''
+if (!BENCH) {
+  console.log('SKIP  未设 BENCH_JSON（3331 条库出处未记录，默认不打包；设 BENCH_JSON=<路径> 后重跑）')
+  process.exit(0)
+}
 
 function mulberry32(a) {
   return function () {
