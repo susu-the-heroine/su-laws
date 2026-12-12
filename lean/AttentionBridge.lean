@@ -96,4 +96,34 @@ theorem forgotten_when_budget_short (f : Retrieval (Fin L) L) (hb : WithinBudget
       exact (by rw [hi]; simp : (f i).isSome)⟩, ?_⟩
     simp [reading, hi])
 
+/- 深凿点五（确定性核心）· 碰撞记账律
+   碰撞 = 命中位置数 − 互异读出键数：C 个预算位置若读出互异键，撞 0 次；
+   多撞一次，就多一个键读不出。精确等式（C ≤ L 时）：
+       读不出的键数 = (L − C) + 碰撞数
+   即遗忘 = 预算缺口 + 碰撞损耗，两项独立可拆。
+   期望/方差形式（球入盒）需要概率工具，另行排队；这条确定性等式是分布的地基。 -/
+
+/-- 碰撞数：命中位置数 − 互异读出的键数。 -/
+def collisions {L : ℕ} (f : Retrieval (Fin L) L) : ℕ :=
+  (hits f).card - (reading f).card
+
+/-- 碰撞记账律（预算用满：命中位置数 = C，且 C ≤ L）：
+    missed = (L − C) + collisions。遗忘 = 预算缺口 + 碰撞损耗，两项独立可拆。 -/
+theorem collision_accounting (f : Retrieval (Fin L) L) (hsat : (hits f).card = C)
+    (hCL : C ≤ L) :
+    (missed f).card = (L - C) + collisions f := by
+  classical
+  have hread : (reading f).card ≤ C := reading_within_budget f (by simpa [WithinBudget] using hsat.le)
+  unfold collisions
+  rw [missed_card f]
+  omega
+
+/-- 碰撞单调加重遗忘：预算都用满且相同，碰撞越多，读不出的键越多。 -/
+theorem collisions_add_to_missing (f g : Retrieval (Fin L) L)
+    (hsatf : (hits f).card = C) (hsatg : (hits g).card = C) (hCL : C ≤ L)
+    (hcol : collisions f ≤ collisions g) :
+    (missed f).card ≤ (missed g).card := by
+  rw [collision_accounting f hsatf hCL, collision_accounting g hsatg hCL]
+  exact Nat.add_le_add_left hcol (L - C)
+
 end SuLaws.AttentionBridge
