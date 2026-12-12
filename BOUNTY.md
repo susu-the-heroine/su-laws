@@ -52,6 +52,6 @@ node judge-box.mjs --emo before.json after.json
 
 ## 当前状态（2026-12-11）
 
-- 定理总账：四定律 223 条 + 不可克隆 5 条 + LLM 版 7 条 + 漂移检测 6 条，全部机器验证（Lean 4.37 / Mathlib），0 sorry。
-- 判据箱 v1 上线（judge-box.mjs，三判据 + 自测三场景全过）。
+- 定理总账（严格计数，scripts/count-theorems.mjs 可复算）：50 文件共 354 条 theorem/lemma 声明 = Std 线 102 + Mathlib 30 文件 217 + 五律文件 35。0 sorry（仅注释出现该词）。旧账 323/303 作废。
+- 判据箱 v1 上线（judge-box.mjs，三判据 + 自测三场景全过；阈值 1e-9 未标定，只回答"有没有变"，不回答"变没变味"）。
 - 悬赏：0 份提交，0 次推翻。
