@@ -51,7 +51,7 @@ const knownOrder = [
   'O17Cauchy', 'O18RelaxedBridge', 'O19RealKernel', 'O20Convergence',
   'FirstLaw',
   'SecondLaw', 'ThirdLaw', 'ZeroLaw', 'ContextLaw', 'DriftLaw', 'MiddleBridge',
-  'MemorySystem', 'Laws', 'AttentionBridge', 'NoCloning', 'SharpOne', 'SharpFour', 'SharpFive',
+  'MemorySystem', 'Laws', 'AttentionBridge', 'NoCloning', 'SharpOne', 'SharpFour', 'SharpFive', 'SharpSix',
 ]
 const onDisk = readdirSync(leanDir).filter((f) => f.endsWith('.lean')).map((f) => f.replace(/\.lean$/, ''))
 const order = [...knownOrder.filter((n) => onDisk.includes(n)), ...onDisk.filter((n) => !knownOrder.includes(n))]
@@ -89,5 +89,7 @@ if (bench && existsSync(bench)) {
 }
 
 const pass = results.filter((r) => r.ok).length
+const leanCount = results.filter((r) => r.label.startsWith('lean/')).length
 console.log(`\n${pass}/${results.length} passed`)
+console.log(`组成：lean 文件 ${leanCount} 项 + judge-box 自测 1 项 + axiom-check 自测 1 项 = ${results.length} 项`)
 process.exit(exit)

@@ -1,6 +1,6 @@
 # 一页纸复现指南 · Reproduce in 30 Minutes
 
-跑一遍，三守恒定律仓库的全部机器验证在你机器上重放。三样东西：59 个 Lean 文件、判据箱、公理检查器。期望输出写死在每一步后面，对不上就是复现失败。
+跑一遍，三守恒定律仓库的全部机器验证在你机器上重放。三样东西：60 个 Lean 文件、判据箱、公理检查器。期望输出写死在每一步后面，对不上就是复现失败。
 
 > 注意：本仓库**不是 lake 包**，没有 lakefile，`lake build` 会直接报错——正确的入口是下面的 `node scripts/reproduce-all.mjs`，它逐个调用 Lean 内核。
 
@@ -28,7 +28,7 @@ cd <本仓库>
 node scripts/reproduce-all.mjs
 ```
 
-期望输出：每一行 `PASS`，最后一行 `61/61 passed`。任何一个 FAIL 都是真失败。
+期望输出：每一行 `PASS`，最后一行 `62/62 passed`。任何一个 FAIL 都是真失败。
 
 ## 4. 判据箱自测（判定漂移的机器）
 
@@ -57,6 +57,25 @@ Get-ChildItem lean -Filter '*.olean' | % { & "$lean\leanchecker.exe" $_.BaseName
 ```
 
 期望输出：无输出（leanchecker 静默通过）。有任何一行 "found a problem" 都是真失败。注意：oleans 需要先跑过一遍 lean 编译（reproduce-all 会产）。
+
+## 7. CI 在跑什么（每次提交都有机器验证）
+
+两份配置，同一套判据：
+
+- GitHub Actions：[`.github/workflows/verify.yml`](../.github/workflows/verify.yml)
+- Gitee Go：[`.gitee/workflows/verify.yml`](../.gitee/workflows/verify.yml)
+
+**轻量 job（每次 push / PR 必跑，十秒级）** —— 不经 Lean，纯 Node，三步：
+
+1. `node scripts/count-theorems.mjs` → 断言结尾 `文件 59 个`、`声明合计 416`，且表里恰好 59 行。
+2. `node scripts/judge-box.mjs --selftest` → 断言 4 个场景全在，场景 1 判 `还是它（零漂移）`、场景 2/3/4 判 `漂了`，4 份报告都带律挂钩行，末行 `律挂钩审计: PASS`。
+3. `node scripts/axiom-check.mjs --selftest` → 断言 5 行 `PASS`，场景 5 的反例回归必须在，末行 `axiom-check selftest 5/5 通过`。
+
+重型 job（Lean 全量编译）**不挂在 push 上**：GitHub 侧只在每周一定时（UTC 03:17）和手动 `workflow_dispatch` 触发。原因写在配置里：首次要几十分钟——先 `lake exe cache get` 拉 mathlib 预编译缓存（约 1–2 GB），再把 `lean/` 下 59 个文件逐个交给 Lean 内核。那个 job 用 `elan` 钉到 `lean-toolchain` 里的 4.37.0-rc2，`MATHLIB_DIR` 指向克隆的 mathlib，最后跑 `node scripts/reproduce-all.mjs`，判据是末行 `62/62 passed` 且日志里没有 `FAIL`（59 个文件 + 两个自测 = 61 项）。不是 `lake build`——本仓库不是 lake 包，见本文开头。
+
+Gitee 侧只有轻量 job 落地：云端构建节点顶不住 mathlib 缓存和几十分钟编译，重型要走自建主机组，配置文件的注释段落里写了挂法。
+
+**这两条流水线跟本机复现的关系**：CI 用的是同一批脚本、同一批判据，所以你在本机 `node scripts/reproduce-all.mjs` 看到的数字，应该和重型 job 日志里的一致。对不上就是有一边在说谎，开 Issue 贴日志。
 
 ## 对不上怎么办
 
