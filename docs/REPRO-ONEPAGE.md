@@ -2,6 +2,8 @@
 
 跑一遍，三守恒定律仓库的全部机器验证在你机器上重放。三样东西：59 个 Lean 文件、判据箱、公理检查器。期望输出写死在每一步后面，对不上就是复现失败。
 
+> 注意：本仓库**不是 lake 包**，没有 lakefile，`lake build` 会直接报错——正确的入口是下面的 `node scripts/reproduce-all.mjs`，它逐个调用 Lean 内核。
+
 ## 1. 装工具（一次性，约 10 分钟）
 
 - Lean 4 工具链：<https://leanprover-community.github.io/get_started.html>，用 elan 装。
