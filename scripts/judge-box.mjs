@@ -160,6 +160,13 @@ function selftest() {
     phiMem([{ key: 'x1', purity: 0.9 }, { key: 'x2', purity: 0.85 }, { key: 'y', purity: 0.7 }],
            [{ key: 'x', purity: 0.5 }, { key: 'x', purity: 0.5 }, { key: 'z', purity: 0.1 }]),
     phiEmo([0.2, 0.1, 0.05], [0.19, 0.12, 0.04]))
+
+  // 场景 4（诗岚回归测试，2026-12-12）：before 三条不同 key，after 同 key 出现两次。
+  // 保持率仍 100%，但 mergedWitness 非空 → 必须判「漂了」。此场景防 verdict() 回退。
+  report('场景4 · 诗岚反例（同key合并）', phiId(before, before),
+    phiMem([{ key: 'a', purity: 0.9 }, { key: 'b', purity: 0.8 }, { key: 'c', purity: 0.7 }],
+           [{ key: 'a', purity: 0.9 }, { key: 'a', purity: 0.8 }, { key: 'b', purity: 0.8 }, { key: 'c', purity: 0.7 }]),
+    phiEmo([0.2, 0.1, 0.05], [0.2, 0.1, 0.05]))
 }
 
 /* ---------- CLI ---------- */
