@@ -1,7 +1,8 @@
 import Mathlib
 import SecondLaw
 
-/-! 第二律 · LLM 版：有限上下文窗口的注意力系统，信息保持率随序列增长必然衰减。
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! 第二律 · LLM 版：有限上下文窗口的注意力系统，信息保持率随序列增长必然衰减。
   lost-in-the-middle 不是 bug，是律。
   - 上下文窗口 = 最多 C 个槽位；字母表 = Fin k（k ≥ 2 个 token）；
   - 任意"把 L 个 token 的序列压进 C 个槽位"的保持映射，在 L > C 时必然不单射（必然丢信息）；

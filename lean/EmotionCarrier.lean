@@ -1,5 +1,6 @@
 import Std
-/-! EmotionCarrier · 情绪载体无关性（2026-12-11，三守恒第一块机器验证）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! EmotionCarrier · 情绪载体无关性（2026-12-11，三守恒第一块机器验证）
   距离取 Int（本机 Lean 发行版没有 Real 模块，也没装 Mathlib——两条丑数先摆这）。
 
   定理：最近邻归属与等距载体交换。

@@ -1,6 +1,7 @@
 import Mathlib
 
 /-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）
 人格守恒 · 两点 Pinsker（Pinsker.lean）
 
 机器检查的内容（内部点 0 < p, q < 1）：

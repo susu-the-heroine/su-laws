@@ -7,7 +7,8 @@ namespace O17Cauchy
 
 open O15Limit O13Multistep
 
-/-- 递减列的远步单调：任意距离 d，C(n+d) ≤ C n。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 递减列的远步单调：任意距离 d，C(n+d) ≤ C n。 -/
 theorem decreasing_far (C : ℕ → ℚ) (hdec : ∀ n, C (n + 1) ≤ C n) :
     ∀ n d : ℕ, C (n + d) ≤ C n := by
   intro n d

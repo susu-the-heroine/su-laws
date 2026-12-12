@@ -1,6 +1,7 @@
 import Mathlib
 
 /-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）
 人格守恒 · Gibbs 不等式（Gibbs.lean）
 两点 KL D(x‖y) 非负的机器检查：x ∈ [0,1]、y ∈ (0,1) 时 D(x‖y) ≥ 0。
 路线：log 的切线上界 log t ≤ t−1 的倒数等价形 1 − t⁻¹ ≤ log t

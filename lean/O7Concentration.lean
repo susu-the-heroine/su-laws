@@ -11,7 +11,8 @@ open O4Concentration O6Concentration
 
 variable {m : ℕ}
 
-/-- 关键代数：θ·c ≤ θ²/2 + c²/2。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 关键代数：θ·c ≤ θ²/2 + c²/2。 -/
 theorem half_sq_bound (θ c : ℝ) : θ * c ≤ θ ^ 2 / 2 + c ^ 2 / 2 := by
   nlinarith [sq_nonneg (θ - c)]
 

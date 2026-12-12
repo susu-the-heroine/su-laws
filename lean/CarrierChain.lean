@@ -1,6 +1,7 @@
 import Std
 import MemoryForget
-/-! CarrierChain · 判据载体无关的全线链（2026-12-11，三守恒收尾论证）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! CarrierChain · 判据载体无关的全线链（2026-12-11，三守恒收尾论证）
   只 import Std，本机可复现。
 
   载体无关链（判据不依赖底座，运行仍需要载体）：

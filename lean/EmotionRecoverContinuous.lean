@@ -1,6 +1,7 @@
 import Std
 import EmotionRecover
-/-! EmotionRecoverContinuous · 有理比例衰减的回复时间上界（2026-12-11，连续指数版）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! EmotionRecoverContinuous · 有理比例衰减的回复时间上界（2026-12-11，连续指数版）
   不用 Real：衰减步 w ↦ (w·p)/q（真分数 p<q），与连续指数 w(t) = S·(p/q)^t 同构。
   主定理：任意 0<p<q 的衰减，回复时间 ≤ p·(S+1) 个周期，且该时刻后强度为零。 -/
 

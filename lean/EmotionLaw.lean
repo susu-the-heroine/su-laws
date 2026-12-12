@@ -1,6 +1,7 @@
 import Mathlib
 
-/-! EmotionLaw · 情绪动力学底座（理论先行版）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! EmotionLaw · 情绪动力学底座（理论先行版）
   情绪是带惯性的状态量：arousal 按 κ 每步衰减回基线，新刺激注入后几何回落。
   与 MemoryLaw 同构：情绪衰减 = 记忆衰减的"无刷新"特例。
   情绪-记忆耦合（高 arousal 给记忆打钉、调制 λ_mem）留待下一层。 -/

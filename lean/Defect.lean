@@ -2,6 +2,7 @@ import Mathlib
 import Std
 
 /-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）
 人格守恒 · 缺陷层（Defect.lean）
 两字母缺陷 ΔC = h₂(q̄) − (1−m)h₂(q₀) − mh₂(q₁) 的有限形式化底座。
 q̄ = (1−m)q₀ + mq₁；ΔC ≥ 0 等价于 h₂ 的凹性（Jensen 缺口）。

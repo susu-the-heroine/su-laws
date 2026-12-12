@@ -10,7 +10,8 @@ open O16Kernel
 
 variable {A : Type} [Fintype A] [DecidableEq A]
 
-/-- 总变差：两个观测核（单状态）的距离。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 总变差：两个观测核（单状态）的距离。 -/
 def tv (p q : A → ℚ) : ℚ := (1 / 2) * ∑ a : A, |p a - q a|
 
 /-- 碰撞熵：∑ p²。 -/

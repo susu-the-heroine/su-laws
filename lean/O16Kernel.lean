@@ -11,7 +11,8 @@ open O14Coarsening
 variable {A B M : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
 variable [Fintype M] [DecidableEq M]
 
-/-- 观测核：从状态 x 观测到标签 a 的概率。确定性观测是它的 δ 特例。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 观测核：从状态 x 观测到标签 a 的概率。确定性观测是它的 δ 特例。 -/
 structure ObsKernel (M A : Type) where
   κ : M → A → ℚ
   nonneg : ∀ x a, 0 ≤ κ x a

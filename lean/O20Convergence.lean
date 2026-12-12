@@ -12,7 +12,8 @@ variable {A M : Type} [Fintype A] [DecidableEq A] [Fintype M] [DecidableEq M]
 variable (obs : M → A) (w : M → M → ℚ)
 variable (hw0 : ∀ x y, 0 ≤ w x y) (hw1 : ∀ x, ∑ y : M, w x y = 1)
 
-/-- 碰撞熵序列的 ℝ 版：把 O13 的 ℚ 值序列铸进 ℝ。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 碰撞熵序列的 ℝ 版：把 O13 的 ℚ 值序列铸进 ℝ。 -/
 def collisionSeq (x : M) : ℕ → ℝ := fun n => (nStepCollision obs w x n : ℝ)
 
 /-- 碰撞熵序列在 ℝ 中递减。 -/

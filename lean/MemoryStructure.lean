@@ -1,5 +1,6 @@
 import Std
-/-! MemoryStructure · 记忆三元组的第一条结构定理（2026-12-11）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! MemoryStructure · 记忆三元组的第一条结构定理（2026-12-11）
   只 import Std，分数取 Nat，本机可复现。
 
   实验对应（实验二·复现回收）：review:true 的一次强化，纯度分差变化中位 -0.002。

@@ -13,7 +13,8 @@ open O4Concentration O6Concentration O8Concentration O9Concentration
 
 variable {m : ℕ}
 
-/-- 单坐标矩：|c|≤1、θ≥0 时 E[e^{θc}] ≤ e^{θ²/2}（O8 弦界 + O9 的 cosh≤e^{x²/2}）。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 单坐标矩：|c|≤1、θ≥0 时 E[e^{θc}] ≤ e^{θ²/2}（O8 弦界 + O9 的 cosh≤e^{x²/2}）。 -/
 theorem expMomentSharpSingle (J : Fin m → ℝ) (hm : 0 < m) (hJ0 : ∀ a, 0 ≤ J a) (hJ1 : ∀ a, J a ≤ 1)
     (θ : ℝ) (hθ : 0 ≤ θ) :
     (∑ a, Real.exp (θ * cen J a)) / m ≤ Real.exp (θ ^ 2 / 2) := by

@@ -11,7 +11,8 @@ open O12Multistep
 variable {I B : Type} [Fintype I] [DecidableEq I] [Fintype B] [DecidableEq B]
 variable (f : I → B) (q : I → ℚ) (hq0 : ∀ i, 0 ≤ q i)
 
-/-- 纤维质量：粗化后标签 b 的总质量。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 纤维质量：粗化后标签 b 的总质量。 -/
 def fiberMass (f : I → B) (q : I → ℚ) (b : B) : ℚ :=
   ∑ i : I, if f i = b then q i else 0
 

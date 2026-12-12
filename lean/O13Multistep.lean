@@ -13,7 +13,8 @@ variable {A M : Type} [Fintype A] [DecidableEq A] [Fintype M] [DecidableEq M]
 variable (obs : M → A) (w : M → M → ℚ)
 variable (hw0 : ∀ x y, 0 ≤ w x y) (hw1 : ∀ x, ∑ y : M, w x y = 1)
 
-/-- 抽象边际收缩：联合分布的碰撞熵不超过边际的碰撞熵。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 抽象边际收缩：联合分布的碰撞熵不超过边际的碰撞熵。 -/
 theorem jointCollision_le_marginal {P C : Type*} [Fintype P] [DecidableEq P] [Fintype C] [DecidableEq C]
     (J : P → C → ℚ) (hJ0 : ∀ p c, 0 ≤ J p c) :
     (∑ p : P, ∑ c : C, J p c ^ 2) ≤ ∑ p : P, (∑ c : C, J p c) ^ 2 := by

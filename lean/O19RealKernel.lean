@@ -7,7 +7,8 @@ namespace O19RealKernel
 
 variable {M : Type} [Fintype M] [DecidableEq M]
 
-/-- ℝ 观测核：状态 x 在 ℝ 上按密度发射观测，逐点 ≤1、总质量 1。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- ℝ 观测核：状态 x 在 ℝ 上按密度发射观测，逐点 ≤1、总质量 1。 -/
 structure RealKernel (M : Type) where
   κ : M → ℝ → ℝ≥0∞
   le_one : ∀ x t, κ x t ≤ 1
