@@ -16,8 +16,22 @@ const trials = parseInt(process.argv[4] || '100', 10)
 const seed = parseInt(process.argv[5] || '1', 10)
 const BASE = 'http://127.0.0.1:11434'
 
+// v3.2（2026-12-12 苏苏侠定名）：事实名用 susuxia 的字母重排。
+// 旧版 α116 这类带数字的名字会被弱模型把"名字里的编号"当答案（位置 0 答「116」），
+// 压出假悬崖。susuxia 七个字母（s,s,u,u,x,i,a）共 1260 个不同排列，
+// 字典序取 120 个等距排列做名字：纯字母、零数字、可复现，编号路径消失。
+function* permutationsOf(arr) {
+  if (arr.length <= 1) { yield arr; return }
+  for (let i = 0; i < arr.length; i++) {
+    const rest = arr.slice(0, i).concat(arr.slice(i + 1))
+    for (const p of permutationsOf(rest)) yield [arr[i], ...p]
+  }
+}
+const ALL_NAMES = [...new Set([...permutationsOf('susuxia'.split(''))].map((p) => p.join('')))]
+ALL_NAMES.sort()
+const NAMES = Array.from({ length: 120 }, (_, i) => ALL_NAMES[Math.floor((i * ALL_NAMES.length) / 120)])
 const FACTS = Array.from({ length: 120 }, (_, i) => ({
-  name: `α${i}`,
+  name: NAMES[i],
   value: `V${(i * 7919) % 100000}`,
   num: String((i * 7919) % 100000),
 }))
