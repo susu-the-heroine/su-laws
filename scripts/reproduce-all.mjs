@@ -31,6 +31,10 @@ function run(label, cmd, args, opts = {}) {
 const LEAN = process.env.LEAN_BIN || 'lean'
 const LAKE = process.env.LAKE_BIN || 'lake'
 const leanDir = join(ROOT, 'lean')
+// 离线/被墙机器：设 MATHLIB_DIR=<已装好 Mathlib 的源码目录>，
+// 用它的 lake 环境编译（repo 自带 lakefile 需要联网拉 Mathlib，那一步在此类机器上不可用）。
+const MATHLIB_DIR = process.env.MATHLIB_DIR || ''
+const lakeCwd = MATHLIB_DIR || ROOT
 
 // 编译 lean/ 下全部 50 个文件：按已知依赖序先排（Std 线 → Mathlib 30 文件 → 五律），
 // 其余未列出的文件排在后面。全部编译，一个不漏（2026-12-12 外部核查后补全）。
@@ -59,7 +63,7 @@ for (const name of order) {
     console.log(`FAIL  lean/${name} :: missing`)
     continue
   }
-  run('lean/' + name, LAKE, ['env', LEAN, src], { cwd: ROOT })
+  run('lean/' + name, LAKE, ['env', LEAN, src], { cwd: lakeCwd })
 }
 
 // Judgment box self-test

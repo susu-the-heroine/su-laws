@@ -30,6 +30,14 @@ node scripts/reproduce-all.mjs
 
 如果 `lean`/`lake` 不在 PATH，设 `LEAN_BIN`、`LAKE_BIN` 环境变量指向 elan 安装目录下的可执行文件。
 
+离线/被墙机器：`lake exe cache get` 拉不动 Mathlib 时，改用本地已装好的 Mathlib 源码目录：
+
+```bash
+# 设 MATHLIB_DIR 指向本地 Mathlib 仓库（含已构建缓存），reproduce-all 会用它的 lake 环境编译
+export MATHLIB_DIR=/path/to/mathlib4   # Windows PowerShell: $env:MATHLIB_DIR='D:\mathlib4'
+node scripts/reproduce-all.mjs
+```
+
 ## U-curve probe · U 型探针
 
 ```bash
