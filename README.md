@@ -52,7 +52,7 @@ Measured locally, 100 trials per position, Wilson 95% CI, baseline leakage 0.0% 
 | Model · L | Head 头位 | Middle 中位 | Tail 尾位 | Verdict |
 |---|---|---|---|---|
 | qwen2.5:3b · 32 | 88.0% | 15.0% | 5.0% | middle collapse |
-| qwen2.5:3b · 64 | 69.0% | 1.0% | 3.0% | middle collapse |
+| qwen2.5:3b · 64 | 69.0% | 1.0% | 3.0% | middle collapse; seeds 2-3: head 82-84%, middle 2-7% |
 | llama3.2:3b · 64 | 76.0% | 23.0% | 76.0% | middle collapse (symmetric U) |
 | gemma2:2b · 64 | 30.0% | 0.0% | 0.0% | head-only cliff: 2B is below the format-adherence floor for this probe |
 
