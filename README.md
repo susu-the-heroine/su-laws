@@ -105,6 +105,10 @@ The verifier is a deterministic checker. No AI judges anything. An LLM cannot be
 passing a Lean kernel, and an LLM cannot be trusted to verify one.
 验证器是确定性检查器，与任何 AI 无关。
 
+**Danger-signal grep（2026-12-12 机器实跑）**：`grep -RniE "axiom|constant|unsafe|sorry|admit|opaque" lean/` → axiom 0、constant 0、unsafe 0、sorry 0、admit 0、opaque 0（命中 6 处全是注释里的"不写 sorry / 不许 sorry"字样）。本仓库不引入任何公理、不安全代码或未解释常量；证明责任全部落在 Lean 内核上。
+
+**Probe 实验材料（元宝清单，全在仓库里）**：模型 qwen2.5:3b / llama3.2:3b / gemma2:2b（Ollama 本地）；任务 = 键值事实召回（fact 种在第 p 位，问"X 是什么"）；prompt 模板、随机种子（seed=1，mulberry32 可复现）、Wilson 95% CI 计算全在 `scripts/probe-litm.mjs`；原始输出在 `三守恒沙箱/*-v33-重跑.log` 与 `docs/experiment-match.md` 的对表口径。缺的不是材料，是别人亲手跑一遍。
+
 ## Bounties · 悬赏反证
 
 Six bounties on the empirical layer (B1–B6); the theorem layer carries no bounty —
