@@ -91,6 +91,8 @@ No cash pool. Rewards: **first-reproduction attribution** (name in this README),
 **attribution** (name in the law's revocation notice), **naming rights**, **hall of fame**.
 不设现金池。赏金：首个复现署名（写进本 README）、署名权、命名权、名人堂。
 
+批评资格：批注随便发（写什么 vs 是什么，读源码即可）；判决先跑过（"跑不通、数字错"必须附命令、exit 码、关键输出）。
+
 First to reproduce gets their name here: **—— waiting for the first name ——**
 
 ## Status · 状态（honest 诚实）
