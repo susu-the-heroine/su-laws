@@ -114,13 +114,8 @@ theorem variance_sub_const (L C : ℕ) (hL : 0 < L) (g : Placement L C → ℕ)
         _ = (C : ℚ) ^ 2 * (L ^ C : ℚ) - 2 * (C : ℚ) * (∑ f : Placement L C, (g f : ℚ))
               + (∑ f : Placement L C, (((g f : ℕ) ^ 2 : ℕ) : ℚ)) := by
               congr 2
-              try (apply Finset.sum_congr rfl
-                   intro f hf
-                   rw [← Nat.cast_pow])
     rw [hnum]
     rw [← Nat.cast_pow]
-    rw [add_div]
-    rw [div_sub_div_same]
     field_simp [hne]
   rw [hE, hE2]
   ring
@@ -261,14 +256,19 @@ theorem indicator_pair_expectation (L C : ℕ) (hL : 1 < L) (k j : Fin L) (hkj :
       apply Finset.sum_congr rfl
       intro f hf
       by_cases hk : ∃ p : Fin C, f p = k <;> by_cases hj : ∃ p : Fin C, f p = j <;> simp [hk, hj]]
-    rw [Finset.sum_boole]
+    exact Finset.sum_boole
+      (fun f : Placement L C => (∃ p : Fin C, f p = k) ∧ (∃ p : Fin C, f p = j))
+      (Finset.univ : Finset (Placement L C))
   have hsum : (∑ f : Placement L C, ((((if ∃ p : Fin C, f p = k then 1 else 0 : ℕ) * (if ∃ p : Fin C, f p = j then 1 else 0 : ℕ)) : ℕ) : ℚ))
       + 2 * (((L - 1 : ℕ) ^ C : ℕ) : ℚ) = (((L ^ C : ℕ) : ℚ)) + (((L - 2 : ℕ) ^ C : ℕ) : ℚ) := by
     have hcard := count_hit_pair L C hL k j hkj
     have hc : (((Finset.univ.filter (fun f : Placement L C => (∃ p : Fin C, f p = k) ∧ (∃ p : Fin C, f p = j))).card : ℕ) : ℚ)
         + 2 * (((L - 1 : ℕ) ^ C : ℕ) : ℚ) = (((L ^ C : ℕ) : ℚ)) + (((L - 2 : ℕ) ^ C : ℕ) : ℚ) := by
       exact_mod_cast hcard
-    rw [hsumNat]
+    have hsumQ : (∑ f : Placement L C, ((((if ∃ p : Fin C, f p = k then 1 else 0 : ℕ) * (if ∃ p : Fin C, f p = j then 1 else 0 : ℕ)) : ℕ) : ℚ)) =
+        (((Finset.univ.filter (fun f : Placement L C => (∃ p : Fin C, f p = k) ∧ (∃ p : Fin C, f p = j))).card : ℕ) : ℚ) := by
+      exact_mod_cast hsumNat
+    rw [hsumQ]
     exact hc
   have hS : (∑ f : Placement L C, ((((if ∃ p : Fin C, f p = k then 1 else 0 : ℕ) * (if ∃ p : Fin C, f p = j then 1 else 0 : ℕ)) : ℕ) : ℚ)) =
       (((L ^ C : ℕ) : ℚ)) + (((L - 2 : ℕ) ^ C : ℕ) : ℚ) - 2 * (((L - 1 : ℕ) ^ C : ℕ) : ℚ) := by
@@ -291,7 +291,7 @@ theorem indicator_pair_expectation (L C : ℕ) (hL : 1 < L) (k j : Fin L) (hkj :
       field_simp [show (L : ℚ) ≠ 0 by exact_mod_cast (ne_of_gt (lt_trans Nat.zero_lt_one hL))]
       try ring]
   rw [← Nat.cast_pow]
-  rw [div_sub_div_same]
+  rw [sub_div]
   rw [add_div]
   rw [hq0]
   rw [hq2]
@@ -338,7 +338,7 @@ theorem distinct_second_moment (L C : ℕ) (hL : 1 < L) :
             congr 1
             apply Finset.sum_congr rfl
             intro f hf
-            rw [distinct_eq_sum_indicator]
+            rw [distinct_eq_sum_indicator, sq]
     _ = expectedValue L C (fun f => ∑ k : Fin L, ∑ j : Fin L, indicator L C f k * indicator L C f j) := by
             simp only [expectedValue]
             congr 1
@@ -351,14 +351,15 @@ theorem distinct_second_moment (L C : ℕ) (hL : 1 < L) :
             intro k _hk
             rw [expectedValue_sum L C (fun j : Fin L => fun f : Placement L C => indicator L C f k * indicator L C f j)]
     _ = (∑ k : Fin L, expectedValue L C (fun f => indicator L C f k * indicator L C f k))
-          + (∑ k : Fin L, ∑ j in (Finset.univ.erase k), expectedValue L C (fun f => indicator L C f k * indicator L C f j)) := by
+          + (∑ k : Fin L, ∑ j ∈ (Finset.univ.erase k), expectedValue L C (fun f => indicator L C f k * indicator L C f j)) := by
             rw [← Finset.sum_add_distrib]
             apply Finset.sum_congr rfl
             intro k _hk
-            rw [show (Finset.univ : Finset (Fin L)) = insert k (Finset.univ.erase k) by
-              ext x
-              by_cases hx : x = k <;> simp [hx]]
-            rw [Finset.sum_insert (Finset.not_mem_erase k (Finset.univ : Finset (Fin L)))]
+            conv_lhs =>
+              rw [show (Finset.univ : Finset (Fin L)) = insert k (Finset.univ.erase k) by
+                ext x
+                by_cases hx : x = k <;> simp [hx]]
+            rw [Finset.sum_insert (by simp [Finset.mem_erase])]
     _ = (L : ℚ) * (1 - (1 - 1 / (L : ℚ)) ^ C)
           + (L : ℚ) * ((L : ℚ) - 1) * (1 - 2 * (1 - 1 / (L : ℚ)) ^ C + (1 - 2 / (L : ℚ)) ^ C) := by
             rw [show (∑ k : Fin L, expectedValue L C (fun f => indicator L C f k * indicator L C f k)) =
@@ -369,17 +370,17 @@ theorem distinct_second_moment (L C : ℕ) (hL : 1 < L) :
                 intro k _hk
                 rw [indicator_sq_expectation L C k, indicator_expectation L C hLpos k]
               rw [hdiag, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]]
-            rw [show (∑ k : Fin L, ∑ j in (Finset.univ.erase k), expectedValue L C (fun f => indicator L C f k * indicator L C f j)) =
+            rw [show (∑ k : Fin L, ∑ j ∈ (Finset.univ.erase k), expectedValue L C (fun f => indicator L C f k * indicator L C f j)) =
                 (L : ℚ) * ((L : ℚ) - 1) * (1 - 2 * (1 - 1 / (L : ℚ)) ^ C + (1 - 2 / (L : ℚ)) ^ C) by
               calc
-                (∑ k : Fin L, ∑ j in (Finset.univ.erase k), expectedValue L C (fun f => indicator L C f k * indicator L C f j))
-                    = ∑ k : Fin L, ∑ j in (Finset.univ.erase k), (1 - 2 * (1 - 1 / (L : ℚ)) ^ C + (1 - 2 / (L : ℚ)) ^ C) := by
+                (∑ k : Fin L, ∑ j ∈ (Finset.univ.erase k), expectedValue L C (fun f => indicator L C f k * indicator L C f j))
+                    = ∑ k : Fin L, ∑ j ∈ (Finset.univ.erase k), (1 - 2 * (1 - 1 / (L : ℚ)) ^ C + (1 - 2 / (L : ℚ)) ^ C) := by
                       apply Finset.sum_congr rfl
                       intro k _hk
                       apply Finset.sum_congr rfl
                       intro j hj
                       rcases Finset.mem_erase.mp hj with ⟨hjk, _⟩
-                      exact indicator_pair_expectation L C hL k j hjk
+                      exact indicator_pair_expectation L C hL k j hjk.symm
                 _ = ∑ k : Fin L, (((Finset.univ.erase k).card : ℚ) * (1 - 2 * (1 - 1 / (L : ℚ)) ^ C + (1 - 2 / (L : ℚ)) ^ C)) := by
                       apply Finset.sum_congr rfl
                       intro k _hk

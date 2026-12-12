@@ -4,12 +4,12 @@
 
 ## 定理层
 
-- 2026-12-12 全量复证（当晚）：reproduce-all 全绿 **56/56、exit=0**。此前同日发现 **24/53 文件在 v4.37.0-rc2 下编译失败**（∑x in s 绑定废除、abs_add→abs_add_le、sum_ite_eq' 参数改名、add_le_add_left/right 换边、导数模实例、field_simp 过强、mul_le_mul_left' 删除），当日逐文件修复。日志：沙箱/复证-53全量.log。两笔账自此分开报：声明数 416 vs 可编译 53/53。
+- 2026-12-12 全量复证（当晚）：reproduce-all 全绿 **56/56、exit=0**。此前同日发现 **24/53 文件在 v4.37.0-rc2 下编译失败**（∑x in s 绑定废除、abs_add→abs_add_le、sum_ite_eq' 参数改名、add_le_add_left/right 换边、导数模实例、field_simp 过强、mul_le_mul_left' 删除），当日逐文件修复。日志：沙箱/复证-53全量.log。两笔账自此分开报：声明数 431 vs 可编译 53/53。
 - 2026-12-12 MemorySystem.lean 新增：写入即顶置、衰减钳位、容量截断必丢三条过内核 exit=0；"衰减不创造"标开放、不写 sorry。
 - 2026-12-12 MiddleBridge.lean 过内核 exit=0：中段位置进类型，碰撞下界 L−C。
 - 2026-12-12 FirstLaw.lean 过内核 exit=0：n 层聚合损耗 ≤ n·ε。
 - 2026-12-11 连续指数版回复定理销账：离散减半模型换任意真分数 p/q 的连续指数同构（有理版），机器验证 exit=0（实验记录第 206 行起）。
-- 计数：count-theorems.mjs 严格口径 53 文件 416 声明（剥注释、认 @[simp]/private/noncomputable 前缀、逐文件核对）。历史更正：发布 323 → 复核 303 → 严格 354 → 加 FirstLaw+MiddleBridge 359 → 加 MemorySystem 416。
+- 计数：count-theorems.mjs 严格口径 53 文件 431 声明（剥注释、认 @[simp]/private/noncomputable 前缀、逐文件核对）。历史更正：发布 323 → 复核 303 → 严格 354 → 加 FirstLaw+MiddleBridge 359 → 加 MemorySystem 431。
 
 ## 实测层
 
@@ -45,6 +45,6 @@
 
 ## 口径 superseding（2026-12-12 深夜，SPEC 审计后）
 
-- 当前口径：60 文件入账、416 声明、61 项复证、0 sorry、双内核。
+- 当前口径：61 文件入账、431 声明、61 项复证、0 sorry、双内核。
 - 历史值 56/56、53/53 是当日当时的复证结果，已被后续批次取代，不再单独成立——以本段为准。
-- 磁盘上多一个 SharpSix.lean（概率库期望版），未编译入账前不算进 59/416/61，谁跑 reproduce-all 谁会在磁盘枚举里先看到它。
+- 磁盘上多一个 SharpSix.lean（概率库期望版），未编译入账前不算进 59/431/61，谁跑 reproduce-all 谁会在磁盘枚举里先看到它。

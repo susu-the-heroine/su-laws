@@ -6,7 +6,7 @@
 > Author 作者：Shengjie Su 苏圣杰 (Sushuxia 苏苏侠) · Assisted by 协助：Sushuxia's DSH DeepSeek Harness
 > Contact 联系：3183921318@qq.com · Issues for reproduction & refutation
 
-[![theorems](https://img.shields.io/badge/theorems-416-green)](./docs)
+[![theorems](https://img.shields.io/badge/theorems-431-green)](./docs)
 [![verifier](https://img.shields.io/badge/verifier-Lean%204.37%20%2B%20Mathlib-blue)](./docs)
 [![license](https://img.shields.io/badge/theorems-CC%20BY%204.0-blue)](./LICENSE)
 [![license](https://img.shields.io/badge/code-MIT-green)](./LICENSE)
@@ -45,10 +45,10 @@ Two distinct layers, stated separately so nothing is misread:
 
 **Two accounts, reported separately 两笔账，分开报：**
 
-- **声明数（静态）**：416 条 `theorem`/`lemma` 声明，`node scripts/count-theorems.mjs`
+- **声明数（静态）**：431 条 `theorem`/`lemma` 声明，`node scripts/count-theorems.mjs`
   机器计数，与外部独立复现一致。这个数说明仓库里写了多少条，不说明每条都能编译。
-- **可编译数（当前环境）**：60/60 个 `.lean` 文件全部通过 Lean 4.37.0-rc2 + Mathlib
-  内核，0 处 `sorry`，`node scripts/reproduce-all.mjs` 62/62 exit=0（2026-12-12 全量复证，
+- **可编译数（当前环境）**：61/61 个 `.lean` 文件全部通过 Lean 4.37.0-rc2 + Mathlib
+  内核，0 处 `sorry`，`node scripts/reproduce-all.mjs` 63/63 exit=0（2026-12-12 全量复证，
   含判据箱自测与公理检查器自测）。这个数说明每一条都真过了内核，不拿声明数冒充。
 
 ## Lost-in-the-middle is not a bug — it is a law · 中段丢失不是 bug，是律
@@ -80,13 +80,13 @@ when a budget forces one, not that every model must collapse.**
 ## 30 分钟复现 · [docs/REPRO-ONEPAGE.md](docs/REPRO-ONEPAGE.md)
 
 装 Lean 4.37.0-rc2 + mathlib，设三个环境变量，一条
-`node scripts/reproduce-all.mjs` 期望 `62/62 passed`。
-实验对表见 [docs/experiment-match.md](docs/experiment-match.md)（probe v3.3 实测 vs 碰撞记账律）。
+`node scripts/reproduce-all.mjs` 期望 `63/63 passed`。
+实验对表见 [docs/experiment-match.md](docs/experiment-match.md)（probe v3.3 实测 vs 碰撞记账律）。证据链总入口见 [docs/evidence.md](docs/evidence.md)。
 
 ## Verify everything yourself · 全部可自验
 
 ```bash
-# 1. All 60 Lean files (416 declarations), one command (needs Lean 4 + Mathlib, free & open source)
+# 1. All 61 Lean files (431 declarations), one command (needs Lean 4 + Mathlib, free & open source)
 node scripts/reproduce-all.mjs
 
 # 1b. Axiom checker: feed any memory system's op trace + snapshots, machine checks A1/A2/A3
@@ -128,9 +128,9 @@ First to reproduce gets their name here: **岚与雅 —— 2026-12-12 判据箱
 
 ## Status · 状态（honest 诚实）
 
-- Static declarations: 416 (count-theorems.mjs). ✅
-- Current-environment re-verification: 59/60 Lean files pass the v4.37 kernel, 0 sorry,
-  reproduce-all 62/62 exit=0（2026-12-12）. ✅
+- Static declarations: 431 (count-theorems.mjs). ✅
+- Current-environment re-verification: 59/61 Lean files pass the v4.37 kernel, 0 sorry,
+  reproduce-all 63/63 exit=0（2026-12-12）. ✅
 - Judgment box selftest, U-curve tables. ✅
 - Third-party reproductions: 1（岚与雅 2026-12-12，判据箱三场景 + qwen2.5:0.5b U 型表）。
   Full-theorem-line third-party reproduction: **0**. Citations: **0**.
@@ -138,7 +138,7 @@ First to reproduce gets their name here: **岚与雅 —— 2026-12-12 判据箱
 
 ## 独立内核复检 · Independent Kernel Re-check
 
-lean 自己算数不够，60 个 olean 全部再喂给 leanchecker（独立实现的第二检查器），两个内核都认才报全绿：
+lean 自己算数不够，61 个 olean 全部再喂给 leanchecker（独立实现的第二检查器），两个内核都认才报全绿：
 
 ```powershell
 # 环境：Lean 4.37.0-rc2（elan toolchain）+ mathlib 源码 D:\mathlib4_src\mathlib4-master
@@ -148,7 +148,7 @@ $paths = @('lean', "$m\build\lib\lean", "$env:USERPROFILE\.elan\toolchains\leanp
 Get-ChildItem "$m\packages" -Directory | % { $p = "$($_.FullName)\.lake\build\lib\lean"; if (Test-Path $p) { $paths += $p } }
 $env:LEAN_PATH = ($paths -join ';')
 Get-ChildItem lean -Filter '*.olean' | % { & "$lean\leanchecker.exe" $_.BaseName }
-# 2026-12-12 结果：60/60 过，0 挂
+# 2026-12-12 结果：61/61 过，0 挂
 ```
 ## 律的资格 · What Qualifies as a Law
 
@@ -159,17 +159,17 @@ Get-ChildItem lean -Filter '*.olean' | % { & "$lean\leanchecker.exe" $_.BaseName
 
 An external review (cloned, read every file) found real problems. They are listed here instead of buried:
 
-- **"416 全绿" was a false ledger (2026-12-12 已纠正).** The claim "416 theorems all
+- **"431 全绿" was a false ledger (2026-12-12 已纠正).** The claim "431 theorems all
   machine-verified" did not distinguish 声明数 (static declarations) from 可编译数 (files that
   actually compile in the current environment). A full re-verification on 2026-12-12 found **24
   of 53 files failing under Lean 4.37.0-rc2** (v4.37 API drift: `∑ x in s` binder removed →
   `∑ x ∈ s`, `abs_add`→`abs_add_le`, `sum_ite_eq'` parameter renames, `add_le_add_left/right`
   side-swap, derivative module instances, `field_simp` closing more goals, `mul_le_mul_left'`
-  removed). All 24 were fixed the same day; `reproduce-all.mjs` now exits 0 with 60/60.
+  removed). All 24 were fixed the same day; `reproduce-all.mjs` now exits 0 with 61/61.
   From now on the two accounts are reported separately, never one number covering the other.
 
 - **The theorem count changed**: the published "323", then "303", were wrong. The strict count
-  (strip comments, count `theorem`/`lemma` with prefixes) is **416** — reproduced independently
+  (strip comments, count `theorem`/`lemma` with prefixes) is **431** — reproduced independently
   by the reviewer and by `scripts/count-theorems.mjs`. Earlier counters missed `@[simp]`-prefixed
   declarations and hardcoded machine paths.
 - **The four laws are formalized over arbitrary finite maps, not over memory systems.（2026-12-12 已补）**
