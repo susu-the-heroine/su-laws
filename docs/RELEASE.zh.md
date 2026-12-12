@@ -70,7 +70,7 @@ node reproduce-all.mjs
 ```
 
 三层验证一条命令跑完：Std 线 15 文件 67 定理、Mathlib 线 30 文件 217 定理 + 四定律/LLM/漂移新证、判据箱自测。
-总账：**354 条定理，0 sorry，全部机器验证**（Lean 4.37 / Mathlib）。
+总账：**359 条定理，0 sorry，全部机器验证**（Lean 4.37 / Mathlib）。
 
 ## 7. 参数标定与实测
 
