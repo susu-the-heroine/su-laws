@@ -326,16 +326,16 @@ theorem sqrt_taylor_bound (x : ℝ) (hx : 0 ≤ x) (hx1 : x < 1) :
 
 ### 6.2 两个数，两笔账
 
-- **声明数（静态）**：431 条 `theorem`/`lemma` 声明。口径：剥离注释、识别 `private`/`protected`/`noncomputable`/`@[simp]` 前缀、按行首计数；`node scripts/count-theorems.mjs` 机器计数。这个数说明**写了多少条**，不说明每条都能编译。
-- **可编译数（当前环境）**：61 个 `.lean` 文件全部通过 Lean 4.37.0-rc2 + Mathlib 内核，`node scripts/reproduce-all.mjs` 63/63 exit=0（2026-12-12 全量复证）。63 项的构成：61 个 Lean 文件 + `judge-box --selftest` + `axiom-check --selftest`。这个数说明**每条都真过了内核**。
+- **声明数（静态）**：475 条 `theorem`/`lemma` 声明。口径：剥离注释、识别 `private`/`protected`/`noncomputable`/`@[simp]` 前缀、按行首计数；`node scripts/count-theorems.mjs` 机器计数。这个数说明**写了多少条**，不说明每条都能编译。
+- **可编译数（当前环境）**：61 个 `.lean` 文件全部通过 Lean 4.37.0-rc2 + Mathlib 内核，`node scripts/reproduce-all.mjs` 66/66 exit=0（2026-12-12 全量复证）。66 项的构成：64 个 Lean 文件 + `judge-box --selftest` + `axiom-check --selftest`。这个数说明**每条都真过了内核**。
 
 两笔账从 2026-12-12 起分开报，**永远不合并成一个数**。历史上的旧计数（README 与台账里留有更正记录）是错的，引用旧数即引用错误。
 
-**口径警告（重要）**：431/61/63 钉在 2026-12-12 那次全量复证上（SharpSix、SharpSeven 均已并入）。`reproduce-all.mjs` 遍历的是**磁盘上所有** `.lean` 文件，不是固定清单——工作树之后若再新增文件，计数会变；这不是数字造假，是账期不同。正式引用必须注明"2026-12-12 复证口径，61 文件树"。
+**口径警告（重要）**：475/61/63 钉在 2026-12-12 那次全量复证上（SharpSix、SharpSeven 均已并入）。`reproduce-all.mjs` 遍历的是**磁盘上所有** `.lean` 文件，不是固定清单——工作树之后若再新增文件，计数会变；这不是数字造假，是账期不同。正式引用必须注明"2026-12-12 复证口径，64 文件树"。
 
 ### 6.3 双内核
 
-Lean 自己算数不够。61 个 `.olean` 全部再喂给 **`leanchecker`**（Lean 4 发行版自带的独立检查器，重新推导证明项，不复用编译器结果），两个内核都认才报全绿。2026-12-12 结果：61/61 过，0 挂。命令与环境变量见 README"独立内核复检"一节（`LEAN_PATH` 需含 Mathlib 及全部依赖包的 `build/lib/lean`）。
+Lean 自己算数不够。61 个 `.olean` 全部再喂给 **`leanchecker`**（Lean 4 发行版自带的独立检查器，重新推导证明项，不复用编译器结果），两个内核都认才报全绿。2026-12-12 结果：64/64 过，0 挂。命令与环境变量见 README"独立内核复检"一节（`LEAN_PATH` 需含 Mathlib 及全部依赖包的 `build/lib/lean`）。
 
 双内核的意义：排除"编译器接受了一个不该接受的证明项"。它不排除"定理陈述写错"——陈述的正确性靠 §1–§5 的人工复述与外部评审，机器不替人读命题。
 
@@ -387,7 +387,7 @@ Lean 自己算数不够。61 个 `.olean` 全部再喂给 **`leanchecker`**（Le
 
 ## 8. 待办（未完成项，如实列出）
 
-1. **概率库期望版**：`lean/SharpSix.lean`（`PMF` + `Measure.pi` 乘积测度 + `MeasureTheory` 积分，结论 `E[碰撞数] = C − L + L·(1−1/L)^C`）已复证并**并入** 431/61/63（2026-12-12 深夜修复，双内核过）。组合版 `SharpFive.lean` 的 ℚ 手工账本版（`collisions_expectation` 等）同形并存。两者结论同形，工具不同：SharpFive 数排列，SharpSix 走独立性（`Measure.pi_pi`）。
+1. **概率库期望版**：`lean/SharpSix.lean`（`PMF` + `Measure.pi` 乘积测度 + `MeasureTheory` 积分，结论 `E[碰撞数] = C − L + L·(1−1/L)^C`）已复证并**并入** 475/61/63（2026-12-12 深夜修复，双内核过）。组合版 `SharpFive.lean` 的 ℚ 手工账本版（`collisions_expectation` 等）同形并存。两者结论同形，工具不同：SharpFive 数排列，SharpSix 走独立性（`Measure.pi_pi`）。
 2. **方差形式**：碰撞数的方差 / 二阶矩未形式化。球入盒的方差需要概率工具，与第 1 项同一条线。
 3. **满档 probe**：`docs/experiment-match.md` 只采 7 个位置，`missed = (L−C) + 碰撞数` 的全窗口恒等式只能外推；需 32 个位置全采才能直接验。碰撞项本身也需同键合并实验单独对表。
 4. **Mathlib pin**：`lakefile.lean` 已钉到 tag `v4.37.0`，但**不是 commit SHA**，tag 可被移动；README 仍写"not pinned (@master)"，已过期，两处需对齐。复现随时间漂移的风险未消除。

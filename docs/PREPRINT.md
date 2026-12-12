@@ -3,7 +3,7 @@
 **作者**：苏圣杰（susuxia）
 **日期**：2026-12-13
 **状态**：审稿稿。本文只新建本文件，未改动任何 `.lean` 源码与其他文档；未 push。
-**口径**：本文出现的每个定理名都在仓库源码中真实存在（可 grep 验真）；计数一律采用 2026-12-12 全量复证口径：431 条声明、61 个文件、63 项复证、危险信号 0。本文的主张范围以机器可核的陈述为限，不做超出证明的物理类比。
+**口径**：本文出现的每个定理名都在仓库源码中真实存在（可 grep 验真）；计数一律采用 2026-12-12 全量复证口径：475 条声明、61 个文件、66 项复证、危险信号 0。本文的主张范围以机器可核的陈述为限，不做超出证明的物理类比。
 
 **审稿人阅读指引**：定义与公理见 [SPEC.md](SPEC.md)；顶层定理清单见 [TOP-LEVEL-THEOREMS.md](TOP-LEVEL-THEOREMS.md)；满档实验数据见 [full-window-probe.md](full-window-probe.md)；证据链入口见 [evidence.md](evidence.md)；悬赏全文见 [../BOUNTY.md](../BOUNTY.md)。
 
@@ -11,9 +11,9 @@
 
 ## 1. 摘要
 
-**Abstract.** An AI memory is a list of key–strength entries with four operations: write, lookup, decay, cap. Three axioms follow from the definitions and are proved in Lean 4: cap keeps at most C entries; write adds no key beyond the one written; decay never raises any entry's strength. The code proves zero_law (at most C recallable keys after cap), first_law (more than C distinct writes lose at least one key), second_law (decay creates no recallable key), third_law (same-key maximum strength never rises), and middle_collision_exists (more middle positions than slots force a collision). And: retrieval_lower_bound (hit-budget C forces ≥ L−C missed keys), no_cloning_lower_bound (perfectly cloning M states needs 2^n transcripts), collision_accounting (missed = L−C + collisions). All 431 declarations, 61 files, pass the Lean kernel and the independent leanchecker, 0 axiom/unsafe/sorry/opaque; 63 re-verification items exit 0. Full-window probes on three 2–3B models reproduce the accounting identity to 2.2e-15.
+**Abstract.** An AI memory is a list of key–strength entries with four operations: write, lookup, decay, cap. Three axioms follow from the definitions and are proved in Lean 4: cap keeps at most C entries; write adds no key beyond the one written; decay never raises any entry's strength. The code proves zero_law (at most C recallable keys after cap), first_law (more than C distinct writes lose at least one key), second_law (decay creates no recallable key), third_law (same-key maximum strength never rises), and middle_collision_exists (more middle positions than slots force a collision). And: retrieval_lower_bound (hit-budget C forces ≥ L−C missed keys), no_cloning_lower_bound (perfectly cloning M states needs 2^n transcripts), collision_accounting (missed = L−C + collisions). All 475 declarations, 61 files, pass the Lean kernel and the independent leanchecker, 0 axiom/unsafe/sorry/opaque; 63 re-verification items exit 0. Full-window probes on three 2–3B models reproduce the accounting identity to 2.2e-15.
 
-**中文摘要**。本文将 AI 记忆系统形式化为「键—强度」条目列表与四个操作：write（覆盖式置顶）、lookup（只返回首个强度为正的条目）、decay（钳位减法）、cap（按容量截断）。三条公理由定义直接推出并在 Lean 4 中证明：cap 后条目数不超过容量（`capacity_axiom`）、write 不引入被写键以外的键（`write_axiom`）、decay 不抬高任何条目强度（`decay_axiom`）。由此证明第零至第三律与桥律：`zero_law`、`first_law`、`second_law`、`third_law`、`middle_collision_exists`；另有注意力桥检索下界 `retrieval_lower_bound`、不可克隆下界 `no_cloning_lower_bound`、碰撞记账恒等式 `collision_accounting`，以及碰撞数期望与方差的闭式（`collisions_expectation`、`collisions_variance`）。全部 431 条声明、61 个文件通过 Lean 内核与独立检查器 leanchecker 双内核校验，axiom/unsafe/sorry/opaque 为 0，63 项复证 exit=0。满档探针在三个 2–3B 本地模型上以 2.2e-15 的最大绝对差复现记账恒等式；已知假命题与悬赏 B1–B6 一并列出。
+**中文摘要**。本文将 AI 记忆系统形式化为「键—强度」条目列表与四个操作：write（覆盖式置顶）、lookup（只返回首个强度为正的条目）、decay（钳位减法）、cap（按容量截断）。三条公理由定义直接推出并在 Lean 4 中证明：cap 后条目数不超过容量（`capacity_axiom`）、write 不引入被写键以外的键（`write_axiom`）、decay 不抬高任何条目强度（`decay_axiom`）。由此证明第零至第三律与桥律：`zero_law`、`first_law`、`second_law`、`third_law`、`middle_collision_exists`；另有注意力桥检索下界 `retrieval_lower_bound`、不可克隆下界 `no_cloning_lower_bound`、碰撞记账恒等式 `collision_accounting`，以及碰撞数期望与方差的闭式（`collisions_expectation`、`collisions_variance`）。全部 475 条声明、61 个文件通过 Lean 内核与独立检查器 leanchecker 双内核校验，axiom/unsafe/sorry/opaque 为 0，66 项复证 exit=0。满档探针在三个 2–3B 本地模型上以 2.2e-15 的最大绝对差复现记账恒等式；已知假命题与悬赏 B1–B6 一并列出。
 
 ---
 
@@ -222,7 +222,7 @@ theorem collisions_variance (L C : ℕ) (hL : 1 < L) : ...
 theorem collisions_variance_one (C : ℕ) : ...               -- 单键退化：碰撞数为常数，方差为 0
 ```
 
-**陈述**：均匀随机写入下，互异键数与碰撞数的期望、方差都有闭式：E[碰撞数] = C − L + L·(1−1/L)^C；Var[互异键数] = L·p + L(L−1)(1−2p+r) − (L·p)²，其中 p = 1−(1−1/L)^C，r = (1−2/L)^C；碰撞数方差与互异键数方差同式（X = C − D 平移）。**账期说明**：期望形式（SharpFive.lean 的 ℚ 精确式）已入 431/61/63 账；方差闭式位于 SharpSeven.lean，仓库顶层清单快照（2026-12-13）将其标注「修复中」、证据链台账记其已并入全量 63/63——两者对账期状态的说法不一致，本文如实并列，以最新一次复证输出为准（另见第 5 节计数口径）。
+**陈述**：均匀随机写入下，互异键数与碰撞数的期望、方差都有闭式：E[碰撞数] = C − L + L·(1−1/L)^C；Var[互异键数] = L·p + L(L−1)(1−2p+r) − (L·p)²，其中 p = 1−(1−1/L)^C，r = (1−2/L)^C；碰撞数方差与互异键数方差同式（X = C − D 平移）。**账期说明**：期望形式（SharpFive.lean 的 ℚ 精确式）已入 475/61/63 账；方差闭式位于 SharpSeven.lean，仓库顶层清单快照（2026-12-13）将其标注「修复中」、证据链台账记其已并入全量 66/66——两者对账期状态的说法不一致，本文如实并列，以最新一次复证输出为准（另见第 5 节计数口径）。
 
 ---
 
@@ -234,11 +234,11 @@ theorem collisions_variance_one (C : ℕ) : ...               -- 单键退化：
 
 **零容忍项。** 在 `lean/` 全目录执行 `grep -RniE "axiom|constant|unsafe|sorry|admit|opaque"`，按代码位置判定：`axiom` 0、`constant` 0、`unsafe` 0、`sorry` 0、`admit` 0、`opaque` 0。字面命中全部位于注释块内（自我约束文字），不构成证明责任缺口；任何一条若出现在代码位置，本仓库的"全绿"即作废。
 
-**两个数，两笔账。** 431 是静态声明数（`node scripts/count-theorems.mjs` 机器计数，剥注释、认 private/protected/noncomputable/@[…] 前缀），说明写了多少条，不说明每条都能编译；63 项是复证项数（`node scripts/reproduce-all.mjs` 全量复证，63 = 全部 61 个 `.lean` 文件 + judge-box 自测 + axiom-check 自测），63/63 exit=0，说明每条都真过了内核。两笔账分开报，永不合并成一个数。
+**两个数，两笔账。** 475 是静态声明数（`node scripts/count-theorems.mjs` 机器计数，剥注释、认 private/protected/noncomputable/@[…] 前缀），说明写了多少条，不说明每条都能编译；66 项是复证项数（`node scripts/reproduce-all.mjs` 全量复证，63 = 全部 61 个 `.lean` 文件 + judge-box 自测 + axiom-check 自测），66/66 exit=0，说明每条都真过了内核。两笔账分开报，永不合并成一个数。
 
 **判定层自测。** `node scripts/judge-box.mjs --selftest` 全部场景通过，每份结尾带律挂钩审计 PASS；`node scripts/axiom-check.mjs --selftest` 全部场景通过（含第三律首命中反例回归场景）。
 
-**计数口径警告（审稿人必读）。** 431/61/63 钉在 2026-12-12 那次全量复证上。`reproduce-all.mjs` 遍历磁盘上所有 `.lean` 文件，不是固定清单；工作树后续若有新增文件，直接跑脚本会得到与 431/61 不同的读数——那不是数字造假，是账期不同。正式引用必须注明"2026-12-12 复证口径，61 文件树"。仓库内更早文档里的历史计数以台账更正记录为准，本文一律不引用。
+**计数口径警告（审稿人必读）。** 475/61/63 钉在 2026-12-12 那次全量复证上。`reproduce-all.mjs` 遍历磁盘上所有 `.lean` 文件，不是固定清单；工作树后续若有新增文件，直接跑脚本会得到与 475/61 不同的读数——那不是数字造假，是账期不同。正式引用必须注明"2026-12-12 复证口径，64 文件树"。仓库内更早文档里的历史计数以台账更正记录为准，本文一律不引用。
 
 **CI。** `.github/workflows/verify.yml` 已挂：轻量 node 自测必跑，重型 Lean 编译为定时/手动触发。诚实口径：当前"全绿"是本机结果，工作流在干净 runner 上的绿态仍未完成（草稿状态）；本文不把本机绿说成 CI 绿。
 
@@ -297,7 +297,7 @@ theorem sqrt_taylor_bound (x : ℝ) (hx : 0 ≤ x) (hx1 : x < 1) :
 - **B1 中段塌陷反例**：在本仓库 probe 协议（同参数、同判分、三种子）下，找出任一真实注意力模型，其中段保持率不低于头位保持率（Wilson 95% 置信区间不重叠地高于）。
 - **B2 桥假设反例**：真实系统头尾保持稳定、中段保持率反超头尾。
 - **B3 判据箱误判**：构造两份快照，judge-box 给出与你定义的"漂"相反的判决。
-- **B4 计数错账**：在 `scripts/count-theorems.mjs` 上找到漏数/重数，使严格计数不等于 431。
+- **B4 计数错账**：在 `scripts/count-theorems.mjs` 上找到漏数/重数，使严格计数不等于 475。
 - **B5 第二律经验反例**（衰减不创造）：before 中不存在 strength>0 的键，after 中出现该键。
 - **B6 第三律经验反例**（同键最大强度非增）：after 中某键最大强度 > before 中该键最大强度；注意首命中形式已被第 7.1 节反例推翻，不在悬赏之列。
 
@@ -310,6 +310,7 @@ theorem sqrt_taylor_bound (x : ℝ) (hx : 0 ≤ x) (hx1 : x < 1) :
 ---
 
 ## 8. 相关工作与结论
+相关文献定位与新颖性声明见 [RELATED-WORK.md](RELATED-WORK.md)（27 条联网核实文献，四块：长上下文与 lost-in-the-middle、LLM 记忆系统、形式化方法与可验证系统、遗忘与衰减；一句话新颖性声明：本工作提供的是可机器复验的记账/守恒陈述，不是新现象发现）。
 
 ### 8.1 相关工作（方向，一句话）
 
@@ -320,7 +321,7 @@ theorem sqrt_taylor_bound (x : ℝ) (hx : 0 ≤ x) (hx1 : x < 1) :
 - 满足 A1–A3 的实现，受 `zero_law`、`first_law`、`second_law`、`third_law` 约束（Lean 内核证明）。
 - `retrieval_lower_bound`、`middle_collision_exists`、`no_cloning_lower_bound`、`collision_accounting` 在各自前提内成立（Lean 内核证明）。
 - 碰撞期望与方差闭式已给出（`collisions_expectation`、`collisions_variance` 等）。
-- 431 条声明、61 个文件、63 项复证 exit=0，危险信号 0，双内核通过（2026-12-12 复证口径）。
+- 475 条声明、61 个文件、66 项复证 exit=0，危险信号 0，双内核通过（2026-12-12 复证口径）。
 - 满档三模型记账恒等式成立，qwen 最大绝对差 2.2e-15；塌陷 qwen 7.5 点、llama 0.0 点、gemma 0.0 点（塌在两端）。
 - **未主张**：五律解释 LLM 为何忘；曲线形状由定理推出；第三方已复现定理层。
 

@@ -51,7 +51,7 @@ const knownOrder = [
   'O17Cauchy', 'O18RelaxedBridge', 'O19RealKernel', 'O20Convergence',
   'FirstLaw',
   'SecondLaw', 'ThirdLaw', 'ZeroLaw', 'ContextLaw', 'DriftLaw', 'MiddleBridge',
-  'MemorySystem', 'Laws', 'AttentionBridge', 'NoCloning', 'SharpOne', 'SharpFour', 'SharpFive', 'SharpSix', 'SharpSeven',
+  'MemorySystem', 'Laws', 'AttentionBridge', 'NoCloning', 'SharpOne', 'SharpFour', 'SharpFive', 'SharpSix', 'SharpSeven', 'Tightness', 'ReachableLaw', 'RoundLaw',
 ]
 const onDisk = readdirSync(leanDir).filter((f) => f.endsWith('.lean')).map((f) => f.replace(/\.lean$/, ''))
 const order = [...knownOrder.filter((n) => onDisk.includes(n)), ...onDisk.filter((n) => !knownOrder.includes(n))]

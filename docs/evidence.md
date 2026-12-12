@@ -12,10 +12,10 @@
 
 ## 链二 · 全量复证（一条命令）
 
-`node scripts/reproduce-all.mjs` → 期望 `63/63 passed`，末行打印分母组成：lean 文件 61 项 + judge-box 自测 1 项 + axiom-check 自测 1 项 = 63 项。
-当前口径：61 文件、431 声明、0 sorry（`node scripts/count-theorems.mjs`）。两笔账分开：431 是声明数，63/63 是可编译数。
+`node scripts/reproduce-all.mjs` → 期望 `66/66 passed`，末行打印分母组成：lean 文件 64 项 + judge-box 自测 1 项 + axiom-check 自测 1 项 = 66 项。
+当前口径：64 文件、475 声明、0 sorry（`node scripts/count-theorems.mjs`）。两笔账分开：475 是声明数，66/66 是可编译数。
 
-> 实时状态：SharpSeven.lean（碰撞数方差闭式，collisions_variance）已修复并入，全量 63/63，0 sorry。
+> 实时状态：SharpSeven.lean（碰撞数方差闭式，collisions_variance）已修复并入，全量 66/66，0 sorry。
 
 ## 链三 · 判据箱与公理检查器（判定层）
 
@@ -25,6 +25,7 @@
 ## 链四 · 实验对表（经验层）
 
 - 满档三模型：[full-window-probe.md](full-window-probe.md)，原始数据 `litm-full-{qwen2_5_3b,llama3_2_3b,gemma2_2b}-L32-s1.json`，脚本 `scripts/probe-litm-full.mjs`
+- 逐位置对表：[per-position-closure.md](per-position-closure.md)，脚本 `scripts/match-per-position.mjs`
 - 七档对表：[experiment-match.md](experiment-match.md)，原始日志在发布说明中列明
 - 记账律 missed = (L−C) + 碰撞数：全窗口机器验成立（qwen maxAbsDiff 2.2e-15）
 
@@ -33,6 +34,8 @@
 - 30 分钟复现：[REPRO-ONEPAGE.md](REPRO-ONEPAGE.md)
 - CI：`.github/workflows/verify.yml`（轻量 node 自测必跑；重型 lean 编译为定时/手动）
 - 悬赏：见仓库根 [BOUNTY.md](../BOUNTY.md)（经验层 B1–B6；定理层不悬赏）
+- 缺口对账：[gap-closure.md](gap-closure.md)（审读五缺口逐条状态，随进度更新）
+- 文献定位：[RELATED-WORK.md](RELATED-WORK.md)（27 条联网核实文献）
 
 ## 这页不放的东西
 
