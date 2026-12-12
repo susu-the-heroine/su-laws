@@ -185,7 +185,6 @@ theorem lambdaK_eq_avgKL (k : ℕ) (hk : 0 < k) (q : Fin k → ℝ)
       unfold lambdaK
       rw [← hqbar_def, hsumD]
       field_simp [ne_of_gt hkR]
-      ring
 
 /-- 主定理：qᵢ ∈ [0,1] 时 λ_k ≥ 0。
     内部 q̄ ∈ (0,1)：由 KL 重排 + D_nonneg 逐点非负求和；

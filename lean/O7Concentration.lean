@@ -29,7 +29,7 @@ theorem expMomentSingle (J : Fin m → ℝ) (hm : 0 < m) (hJ0 : ∀ a, 0 ≤ J a
   have hle1 : ∀ a, θ * cen J a ≤ θ ^ 2 / 2 + cen J a ^ 2 / 2 := fun a => half_sq_bound θ (cen J a)
   have hle2 : ∀ a, θ ^ 2 / 2 + cen J a ^ 2 / 2 ≤ θ ^ 2 / 2 + 1 / 2 := by
     intro a
-    exact add_le_add_left (div_le_div_of_nonneg_right (hc2 a) (by norm_num)) (θ ^ 2 / 2)
+    exact add_le_add_right (div_le_div_of_nonneg_right (hc2 a) (by norm_num)) (θ ^ 2 / 2)
   have hexp1 : ∀ a, Real.exp (θ * cen J a) ≤ Real.exp (θ ^ 2 / 2 + cen J a ^ 2 / 2) :=
     fun a => Real.exp_le_exp.mpr (hle1 a)
   have hexp2 : ∀ a, Real.exp (θ ^ 2 / 2 + cen J a ^ 2 / 2) ≤ Real.exp (θ ^ 2 / 2 + 1 / 2) :=
@@ -77,7 +77,7 @@ theorem expMomentBound (J : Fin m → ℝ) (hm : 0 < m) (hJ0 : ∀ a, 0 ≤ J a)
                     (fun p => Real.exp (θ * S J (n + 1) (e.symm p))) ?_
                   intro ω
                   congr 2
-                  exact (Equiv.symm_apply_apply e ω).symm
+                  simp [Equiv.symm_apply_apply]
           _ = ∑ p : Fin m × (Fin n → Fin m), Real.exp (θ * (cen J p.1 + S J n p.2)) := by
                   refine Finset.sum_congr rfl ?_
                   intro p hp
@@ -171,7 +171,7 @@ theorem expUpperTail (J : Fin m → ℝ) (hm : 0 < m) (hJ0 : ∀ a, 0 ≤ J a) (
             div_le_div_of_nonneg_right hE (le_of_lt (Real.exp_pos _))
     _ = Real.exp (n * ((θ ^ 2 + 1) / 2)) / Real.exp (θ * t) := by
             congr 1
-            rw [← Real.exp_nat_mul]
+            rw [← Real.exp_natCast_mul]
     _ = Real.exp ((n : ℝ) / 2) * Real.exp (-(t ^ 2 / (2 * (n : ℝ)))) := by
             rw [← Real.exp_sub]
             rw [show n * ((θ ^ 2 + 1) / 2) - θ * t = (n : ℝ) / 2 + (-(t ^ 2 / (2 * (n : ℝ)))) by

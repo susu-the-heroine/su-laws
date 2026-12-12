@@ -1,5 +1,7 @@
 import Mathlib
 
+set_option maxHeartbeats 4000000
+
 /-
  苏氏三守恒定律 · 苏苏侠（susuxia）! O3 · 经验守恒缺陷估计的集中性（确定性核心）
 
@@ -152,7 +154,7 @@ theorem h2_cont (x y : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 ≤ y) (hy1
     have hgrp : (-x * log x - (1 - x) * log (1 - x)) - (-y * log y - (1 - y) * log (1 - y))
         = ((-x * log x) - (-y * log y)) + ((-(1 - x) * log (1 - x)) - (-(1 - y) * log (1 - y))) := by ring
     rw [hgrp]
-    exact abs_add ((-x * log x) - (-y * log y)) ((-(1 - x) * log (1 - x)) - (-(1 - y) * log (1 - y)))
+    exact abs_add_le ((-x * log x) - (-y * log y)) ((-(1 - x) * log (1 - x)) - (-(1 - y) * log (1 - y)))
   have hA : |(-x * log x) - (-y * log y)| ≤ |x - y| * (1 + |log (|x - y|)|) := by
     have hneq : (-x * log x) - (-y * log y) = y * log y - x * log x := by ring
     rw [hneq]
@@ -204,7 +206,7 @@ lemma t_mul_one_add_abs_log_mono {t d : ℝ} (ht0 : 0 ≤ t) (htd : t ≤ d) (hd
   have hlt : log t ≤ 0 := Real.log_nonpos ht0 (le_trans htd hd1)
   have hld : log d ≤ 0 := Real.log_nonpos (le_trans ht0 htd) hd1
   have h := mul_one_sub_log_mono ht0 htd hd1
-  simpa [abs_of_nonpos hlt, abs_of_nonpos hld] using h
+  simpa [abs_of_nonpos hlt, abs_of_nonpos hld, sub_eq_add_neg] using h
 
 /-- 连续模的单调化：|x−y| ≤ d 时 |h2 x − h2 y| ≤ 2·d·(1+|log d|)。 -/
 theorem h2_cont_of_le (x y d : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 ≤ y) (hy1 : y ≤ 1)
@@ -271,8 +273,8 @@ theorem h2_le_one {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) : h2 x ≤ 1 := by
 /-- 三项三角不等式。 -/
 lemma abs_add_three (a b c : ℝ) : |a + b + c| ≤ |a| + |b| + |c| := by
   calc
-    |a + b + c| ≤ |a + b| + |c| := abs_add (a + b) c
-    _ ≤ |a| + |b| + |c| := add_le_add_right (abs_add a b) |c|
+    |a + b + c| ≤ |a + b| + |c| := abs_add_le (a + b) c
+    _ ≤ |a| + |b| + |c| := add_le_add_left (abs_add_le a b) |c|
 
 set_option maxHeartbeats 600000
 /-- 主定理（O3 确定性核心）：|m̂−m|、|q̂0−q0|、|q̂1−q1| ≤ δ 时
@@ -341,7 +343,7 @@ theorem DC_cont (m mh q0 q0h q1 q1h δ : ℝ)
       have hlm : log (2 * δ) = log 2 + log δ := log_mul (by norm_num : (2 : ℝ) ≠ 0) (ne_of_gt hdpos)
       calc
         |log (2 * δ)| = |log 2 + log δ| := by rw [hlm]
-        _ ≤ |log 2| + |log δ| := abs_add (log 2) (log δ)
+        _ ≤ |log 2| + |log δ| := abs_add_le (log 2) (log δ)
         _ = log 2 + |log δ| := by rw [abs_of_pos log_two_pos]
         _ ≤ 1 + |log δ| := by linarith [log_two_le_one]
   have hA : |h2 (qbar mh q0h q1h) - h2 (qbar m q0 q1)| ≤ 8 * δ * (1 + |log δ|) := by
@@ -373,7 +375,7 @@ theorem DC_cont (m mh q0 q0h q1 q1h δ : ℝ)
     have hdecomp : (1 - m) * h2 q0 - (1 - mh) * h2 q0h
         = (1 - mh) * (h2 q0 - h2 q0h) + (mh - m) * h2 q0 := by ring
     rw [hdecomp]
-    exact le_trans (abs_add _ _) hBsum
+    exact le_trans (abs_add_le _ _) hBsum
   -- 第 3 项：m·h2(q1) 的扰动，≤ 3δ(1+|log δ|)
   have hdq1' : |q1 - q1h| ≤ δ := by
     simpa [abs_sub_comm] using hdq1
@@ -401,7 +403,7 @@ theorem DC_cont (m mh q0 q0h q1 q1h δ : ℝ)
   have hC : |m * h2 q1 - mh * h2 q1h| ≤ 3 * δ * (1 + |log δ|) := by
     have hdecomp : m * h2 q1 - mh * h2 q1h = mh * (h2 q1 - h2 q1h) + (m - mh) * h2 q1 := by ring
     rw [hdecomp]
-    exact le_trans (abs_add _ _) hCsum
+    exact le_trans (abs_add_le _ _) hCsum
   -- 合起来：8 + 3 + 3 = 14
   have htri : |DC mh q0h q1h - DC m q0 q1| ≤
       |h2 (qbar mh q0h q1h) - h2 (qbar m q0 q1)|

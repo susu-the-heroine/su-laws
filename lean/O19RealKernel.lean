@@ -26,7 +26,7 @@ theorem realCollision_le_one (x : M) : realCollision K x ≤ 1 := by
     intro t
     calc
       K.κ x t ^ 2 = K.κ x t * K.κ x t := by rw [pow_two]
-      _ ≤ K.κ x t * 1 := mul_le_mul_left' (K.le_one x t) (K.κ x t)
+      _ ≤ K.κ x t * 1 := by simpa [one_mul, mul_one] using mul_le_mul_left (K.le_one x t) (K.κ x t)
       _ = K.κ x t := mul_one _
   calc
     ∫⁻ t : ℝ, K.κ x t ^ 2 ∂volume ≤ ∫⁻ t : ℝ, K.κ x t ∂volume := lintegral_mono hpt
@@ -58,10 +58,10 @@ theorem sq_le_sq_add_three_trunc {κ κ' : ℝ → ℝ≥0∞} (hκ : ∀ t, κ 
       have h2 : 2 * κ' t * (κ t - κ' t) = 2 * (κ' t * (κ t - κ' t)) := by
         rw [mul_assoc]
       rw [h2]
-      exact mul_le_mul_left' (by simpa [one_mul] using mul_le_mul_right' hk1 (κ t - κ' t)) 2
+      simpa [one_mul] using mul_le_mul_right (mul_le_mul hk1 le_rfl zero_le zero_le) 2
     have hm2 : (κ t - κ' t) ^ 2 ≤ κ t - κ' t := by
       rw [pow_two]
-      simpa [one_mul] using mul_le_mul_left' hd1 (κ t - κ' t)
+      simpa [one_mul] using mul_le_mul_left hd1 (κ t - κ' t)
     have hsum : 2 * κ' t * (κ t - κ' t) + (κ t - κ' t) ^ 2 ≤ 3 * (κ t - κ' t) := by
       calc
         2 * κ' t * (κ t - κ' t) + (κ t - κ' t) ^ 2 ≤ 2 * (κ t - κ' t) + (κ t - κ' t) :=
@@ -69,7 +69,7 @@ theorem sq_le_sq_add_three_trunc {κ κ' : ℝ → ℝ≥0∞} (hκ : ∀ t, κ 
         _ = 3 * (κ t - κ' t) := by
             rw [show (3 : ℝ≥0∞) = (2 : ℝ≥0∞) + 1 by norm_num]
             rw [add_mul, one_mul]
-    simpa [add_assoc] using add_le_add_left hsum (κ' t ^ 2)
+    simpa [add_assoc] using add_le_add_right hsum (κ' t ^ 2)
   · have hle : κ t ≤ κ' t := le_of_not_ge h
     have hsub : κ t - κ' t = 0 := tsub_eq_zero_of_le hle
     rw [hsub]
@@ -96,7 +96,7 @@ theorem realRelaxedBridge {κ κ' : ℝ → ℝ≥0∞}
     have hadd := lintegral_add_left (μ := volume) hsqm (fun t : ℝ => 3 * truncDiff κ κ' t)
     rw [hadd]
     have hthree : (∫⁻ t : ℝ, 3 * truncDiff κ κ' t ∂volume) = 3 * (∫⁻ t : ℝ, truncDiff κ κ' t ∂volume) :=
-      lintegral_const_mul (μ := volume) 3 hd
+      lintegral_const_mul (μ := volume) (3 : ℝ≥0∞) hd
     rw [hthree]
   have htv' : 3 * (∫⁻ t : ℝ, truncDiff κ κ' t ∂volume) ≤ 3 * realTV κ κ' := by
     have hsum : (fun t : ℝ => truncDiff κ κ' t) ≤ (fun t : ℝ => truncDiff κ κ' t + truncDiff κ' κ t) := by
@@ -107,7 +107,7 @@ theorem realRelaxedBridge {κ κ' : ℝ → ℝ≥0∞}
         = realTV κ κ' := by
       rfl
     rw [hlin2] at hm
-    exact mul_le_mul_left' hm 3
-  exact le_trans (le_trans hmono hlin) (add_le_add_left htv' (∫⁻ t : ℝ, κ' t ^ 2 ∂volume))
+    exact mul_le_mul_right hm (3 : ℝ≥0∞)
+  exact le_trans (le_trans hmono hlin) (add_le_add_right htv' (∫⁻ t : ℝ, κ' t ^ 2 ∂volume))
 
 end O19RealKernel

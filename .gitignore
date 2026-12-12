@@ -4,3 +4,6 @@ build/
 *.olean
 *.ilean
 .DS_Store
+
+lean/*.olean
+lean/*.ilean

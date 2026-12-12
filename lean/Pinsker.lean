@@ -56,7 +56,6 @@ lemma mul_log_sum_ge (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (hab : b ≤ a) :
   have hfrac : (a - b) * (1 - (a / b)⁻¹) = (a - b) ^ 2 / a := by
     rw [inv_div]
     field_simp [ha.ne']
-    ring
   have hba : b / a = (a / b)⁻¹ := by rw [inv_div]
   have hrhs : a * log (a / b) + b * log (b / a) = (a - b) * log (a / b) := by
     rw [hba, Real.log_inv]

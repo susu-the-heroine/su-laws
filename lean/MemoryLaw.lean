@@ -50,19 +50,19 @@ theorem memStrength_le_init {s₀ decay : ℝ} (hs0 : 0 ≤ s₀) (hd0 : 0 ≤ d
 
 /-- 几何级数前缀和界（沉降/压缩总损失有界，Horizon 同构）。 -/
 theorem total_le {s₀ decay : ℝ} (hs0 : 0 ≤ s₀) (hd0 : 0 ≤ decay) (hd1 : decay < 1) (H : ℕ) :
-    (∑ t in Finset.range (H + 1), memStrength s₀ decay t) ≤ s₀ / (1 - decay) := by
+    (∑ t ∈ Finset.range (H + 1), memStrength s₀ decay t) ≤ s₀ / (1 - decay) := by
   unfold memStrength
   rw [← Finset.mul_sum]
-  have hsum : (∑ t in Finset.range (H + 1), decay ^ t) ≤ 1 / (1 - decay) := by
+  have hsum : (∑ t ∈ Finset.range (H + 1), decay ^ t) ≤ 1 / (1 - decay) := by
     -- 前缀和 ≤ 无穷和：由 geom_partial 型界
     by_cases hd : decay = 0
     · subst hd
       simp
     · have hdpos : 0 < decay := lt_of_le_of_ne hd0 (Ne.symm hd)
       -- (∑_{t=0..H} decay^t)(1-decay) = 1 - decay^(H+1) ≤ 1
-      have hmul : (∑ t in Finset.range (H + 1), decay ^ t) * (1 - decay) ≤ 1 := by
+      have hmul : (∑ t ∈ Finset.range (H + 1), decay ^ t) * (1 - decay) ≤ 1 := by
         rw [Finset.sum_mul]
-        have htel : (∑ t in Finset.range (H + 1), (decay ^ t * (1 - decay))) = 1 - decay ^ (H + 1) := by
+        have htel : (∑ t ∈ Finset.range (H + 1), (decay ^ t * (1 - decay))) = 1 - decay ^ (H + 1) := by
           induction H with
           | zero => simp [pow_zero]
           | succ H ih =>
@@ -78,9 +78,9 @@ theorem total_le {s₀ decay : ℝ} (hs0 : 0 ≤ s₀) (hd0 : 0 ≤ decay) (hd1 
       have hden : 0 < 1 - decay := sub_pos.mpr hd1
       rw [le_div_iff₀ hden]
       simpa [mul_comm, mul_left_comm, mul_assoc] using hmul
-  have h1 : s₀ * (∑ t in Finset.range (H + 1), decay ^ t) ≤ s₀ * (1 / (1 - decay)) :=
+  have h1 : s₀ * (∑ t ∈ Finset.range (H + 1), decay ^ t) ≤ s₀ * (1 / (1 - decay)) :=
     mul_le_mul_of_nonneg_left hsum hs0
-  simpa using h1
+  simpa [div_eq_mul_inv] using h1
 
 /-- 记忆寿命判据（认证同构）：H 步后仍 ≥ 阈值 τ 的一个充分条件。
     即 s₀·decay^H ≥ τ 可由 decay^H ≥ τ/s₀ 保证（s₀ > 0 时）。 -/

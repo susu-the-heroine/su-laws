@@ -56,7 +56,7 @@ theorem ObsEq_trans (rules : List Rule) (s1 s2 s3 : State)
   exact (h12 x m).trans (h23 x m)
 
 /-- 把可观测等价装成 Setoid，才能商出“人格”→-/
-instance obsSetoid (rules : List Rule) : Setoid State where
+def obsSetoid (rules : List Rule) : Setoid State where
   r := ObsEq rules
   iseqv :=
     { refl := fun s => ObsEq_refl rules s
@@ -381,7 +381,7 @@ theorem guardedObsEq_trans (rules : List Rule) (s1 s2 s3 : State)
   intro x m
   exact (h12 x m).trans (h23 x m)
 
-instance guardedSetoid (rules : List Rule) : Setoid State where
+def guardedSetoid (rules : List Rule) : Setoid State where
   r := ObsEqGuarded rules
   iseqv :=
     { refl := fun s => guardedObsEq_refl rules s

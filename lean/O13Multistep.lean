@@ -75,7 +75,7 @@ theorem stepStateMass_snoc (x : M) (m : ℕ) (z : M) (a : Fin m → A) (b : A) :
 
 /-- 单点观测指示器和为 1。 -/
 theorem obsIndicator_sum (z : M) : ∑ b : A, (if obs z = b then 1 else 0) = 1 := by
-  have h := Finset.sum_ite_eq' (α := A) (β := ℚ) Finset.univ (obs z) (fun b : A => 1)
+  have h := Finset.sum_ite_eq' (ι := A) (M := ℚ) Finset.univ (obs z) (fun b : A => 1)
   simpa using h
 
 /-- 边际恒等式：对最后一个观测求和，回到少一步的状态-观测联合质量。 -/
@@ -141,8 +141,7 @@ theorem nStepCollision_mono (hw0 : ∀ x y, 0 ≤ w x y) (hw1 : ∀ x, ∑ y : M
             refine Fintype.sum_equiv e (fun a => (∑ z : M, stepStateMass obs w x (m + 1) z a) ^ 2)
               (fun p => (∑ z : M, stepStateMass obs w x (m + 1) z (e.symm p)) ^ 2) ?_
             intro a
-            congr 2
-            exact (Equiv.symm_apply_apply e a).symm
+            simp [Equiv.symm_apply_apply]
     _ = ∑ p : (Fin m → A) × A, (∑ z : M, stepStateMass obs w x (m + 1) z (Fin.snoc p.1 p.2)) ^ 2 := by
             refine Finset.sum_congr rfl ?_
             intro p hp

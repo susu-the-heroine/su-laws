@@ -110,7 +110,7 @@ theorem expMomentCosh (J : Fin m → ℝ) (hm : 0 < m) (hJ0 : ∀ a, 0 ≤ J a) 
                     (fun p => Real.exp (θ * S J (n + 1) (e.symm p))) ?_
                   intro ω
                   congr 2
-                  exact (Equiv.symm_apply_apply e ω).symm
+                  simp [Equiv.symm_apply_apply]
           _ = ∑ p : Fin m × (Fin n → Fin m), Real.exp (θ * (cen J p.1 + S J n p.2)) := by
                   refine Finset.sum_congr rfl ?_
                   intro p hp
