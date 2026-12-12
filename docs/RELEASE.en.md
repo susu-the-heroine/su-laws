@@ -62,7 +62,7 @@ node reproduce-all.mjs
 
 Three layers in one command: Std-only line 15 files / 67 theorems; Mathlib line 30 files / 201 theorems plus the new law files; judgment-box self-test.
 Two accounts, reported separately:
-- Static declarations: **383** theorem/lemma declarations (count-theorems.mjs).
+- Static declarations: **386** theorem/lemma declarations (count-theorems.mjs).
 - Current-environment build: **53/53 files pass the Lean 4.37.0-rc2 kernel, 0 sorry,
   reproduce-all exit=0** (2026-12-12 full re-verification; 24 files had failed under
   v4.37 API drift and were fixed the same day).

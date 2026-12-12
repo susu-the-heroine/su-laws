@@ -4,12 +4,12 @@
 
 ## 定理层
 
-- 2026-12-12 全量复证（当晚）：reproduce-all 全绿 **56/56、exit=0**。此前同日发现 **24/53 文件在 v4.37.0-rc2 下编译失败**（∑x in s 绑定废除、abs_add→abs_add_le、sum_ite_eq' 参数改名、add_le_add_left/right 换边、导数模实例、field_simp 过强、mul_le_mul_left' 删除），当日逐文件修复。日志：沙箱/复证-53全量.log。两笔账自此分开报：声明数 383 vs 可编译 53/53。
+- 2026-12-12 全量复证（当晚）：reproduce-all 全绿 **56/56、exit=0**。此前同日发现 **24/53 文件在 v4.37.0-rc2 下编译失败**（∑x in s 绑定废除、abs_add→abs_add_le、sum_ite_eq' 参数改名、add_le_add_left/right 换边、导数模实例、field_simp 过强、mul_le_mul_left' 删除），当日逐文件修复。日志：沙箱/复证-53全量.log。两笔账自此分开报：声明数 386 vs 可编译 53/53。
 - 2026-12-12 MemorySystem.lean 新增：写入即顶置、衰减钳位、容量截断必丢三条过内核 exit=0；"衰减不创造"标开放、不写 sorry。
 - 2026-12-12 MiddleBridge.lean 过内核 exit=0：中段位置进类型，碰撞下界 L−C。
 - 2026-12-12 FirstLaw.lean 过内核 exit=0：n 层聚合损耗 ≤ n·ε。
 - 2026-12-11 连续指数版回复定理销账：离散减半模型换任意真分数 p/q 的连续指数同构（有理版），机器验证 exit=0（实验记录第 206 行起）。
-- 计数：count-theorems.mjs 严格口径 53 文件 383 声明（剥注释、认 @[simp]/private/noncomputable 前缀、逐文件核对）。历史更正：发布 323 → 复核 303 → 严格 354 → 加 FirstLaw+MiddleBridge 359 → 加 MemorySystem 383。
+- 计数：count-theorems.mjs 严格口径 53 文件 386 声明（剥注释、认 @[simp]/private/noncomputable 前缀、逐文件核对）。历史更正：发布 323 → 复核 303 → 严格 354 → 加 FirstLaw+MiddleBridge 359 → 加 MemorySystem 386。
 
 ## 实测层
 
@@ -31,6 +31,6 @@
 - 二 不可克隆信息论下界：NoCloning.lean（M ≤ 2ⁿ + 露馅形式），0 sorry，双内核过。
 - 六 情绪秩拓扑不变性：EmotionLaw.obsRank_reparam_inv，0 sorry，双内核过。
 - 七 衰减半群：Laws.decay_semigroup（decay d1∘decay d2 = decay (d1+d2)），0 sorry，双内核过。
-- 三 离散衰减→幂律收敛：排队（需 Real/ODE 工具，接 O16/O17/O19）。
-- 四 容量-精度加权下界：排队（需重排不等式/排序工具）。
-- 五 中段碰撞精确分布：排队（需概率/期望工具）。
+- 三 离散衰减→幂律收敛：**原命题更正**——clamp 线性衰减是线性 ODE 的离散化，Ebbinghaus 幂律 R=(1+F·t/S)^(−0.5) 是三次 ODE dR/dt=−(F/2S)·R³ 的解，二者不收敛到彼此；真命题是**一阶吻合**：R ≈ 1−(F/(2S))·t，残差 ~t²。已用 scripts 外数值核验（S=30 天、t=0.1 残差 2.3e-7；t=1 残差 2.3e-5），Lean 形式化（Taylor 界）排队。丑话先写：原命题假，纠正后的命题真。
+- 四 容量-精度加权下界：**地基形式已过内核**（Laws.retention_le_total：cap 保持纯度 ≤ 全库纯度，Φ_mem 保持率 ≤ 1 的机器形式）；尖形式「≤ 头 C 个纯度之和」仍需重排不等式，排队。
+- 五 中段碰撞精确分布：**确定性核心已过内核**（AttentionBridge.collision_accounting：预算用满时 missed = (L−C) + 碰撞数，遗忘 = 预算缺口 + 碰撞损耗；collisions_add_to_missing：碰撞单调加重遗忘）；期望/方差（球入盒）需概率工具，排队。

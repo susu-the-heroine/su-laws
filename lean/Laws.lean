@@ -245,4 +245,22 @@ theorem decay_semigroup (m : Memory K) (d1 d2 : ℕ) :
       · simpa using clamp_clamp e.strength d1 d2
       · exact ih
 
+/- 深凿点四（地基形式）· 容量-精度加权下界
+   纯度 = 强度总和。截断后保持的纯度 ≤ 全库纯度（有损压缩的基本墙）。
+   这是 Φ_mem 保持率 ≤ 1 的机器形式；更强的"≤ 头 C 个纯度之和"需要
+   重排不等式工具，另行排队——先立住这条不可突破的墙。 -/
+
+/-- 全库纯度：所有条目强度之和。 -/
+def purity (m : Memory K) : ℕ :=
+  (m.map Entry.strength).sum
+
+/-- 容量截断不增加纯度：cap 之后保持的纯度 ≤ 全库纯度。 -/
+theorem retention_le_total (m : Memory K) (C : ℕ) :
+    purity (cap m C) ≤ purity m := by
+  classical
+  unfold purity cap
+  rw [List.map_take]
+  rw [← List.sum_take_add_sum_drop (List.map Entry.strength m) C]
+  omega
+
 end SuLaws.Laws

@@ -14,7 +14,7 @@ B2 桥假设反例：对"预算给头尾则中段必塌"（见 lean/MiddleBridge
 
 B3 判据箱误判：构造两份快照，judge-box 给出与你定义的"漂"相反的判决（你需先写下你自己的漂定义，与仓库 README 的定义对照）。赏：首个复现署名 + 命名权。
 
-B4 计数错账：在 scripts/count-theorems.mjs 上找到漏数/重数，使严格计数不等于 383。赏：署名权 + 名人堂。
+B4 计数错账：在 scripts/count-theorems.mjs 上找到漏数/重数，使严格计数不等于 386。赏：署名权 + 名人堂。
 
 B5 第二律经验反例（衰减不创造）：给出两份快照 before/after（after = 纯衰减），before 中不存在 strength>0 的键，after 中出现该键（对应 lean/Laws.lean 的 second_law 经验形式）。赏：署名权 + 写进该律的作废公告。
 
