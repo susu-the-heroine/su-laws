@@ -115,8 +115,8 @@ An external review (cloned, read every file) found real problems. They are liste
   collisions"; it does not prove collisions land in the middle. The measured U-shape and the
   theorem are connected by an empirical hypothesis, not by a proof. That hypothesis is exactly
   what the probe measures.
-- **judge-box thresholds (1e-9) are uncalibrated**; the box answers "did anything change",
-  not "did the identity change in a meaningful way".
+- **judge-box drift definition**: 漂 = 同名 key 的纯度累计变化（Φ_mem 的 loss 项）或 Φ 值变化超过判定阈值。当前阈值 1e-9 未标定，待三档扰动标定后写死具体值。The box answers "did anything change", not "did the identity change in a meaningful way".
+- **Real-text benchmark provenance**: the 3331-passage file `t2_big_clean.json` is scraped Chinese web text with no recorded source metadata; B3 numbers on it are not independently reproducible until its origin is documented or the corpus is replaced. Stated here instead of hidden.
 - **Mathlib dependency is not pinned** (`@master`); reproduction may drift over time.
 - **Lost-in-the-middle is a known phenomenon** (Liu et al., 2023, *Lost in the Middle*); the
   probe independently reproduces it on small local models — it is not claimed as a discovery.
