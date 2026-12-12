@@ -126,7 +126,7 @@ An external review (cloned, read every file) found real problems. They are liste
   theorem are connected by an empirical hypothesis, not by a proof. That hypothesis is exactly
   what the probe measures.
 - **judge-box drift definition（2026-12-12 已标定）**: 漂 = 同名 key 的纯度累计变化（Φ_mem 的 loss 项）或单权重绝对差 > 1e-9（Φ_id 计数）。三档扰动实测边界：1e-9 判零漂移，2e-9 起判漂。The box answers "did anything change", not "did the identity change in a meaningful way".
-- **Real-text benchmark provenance**: the 3331-passage file `t2_big_clean.json` is scraped Chinese web text with no recorded source metadata; B3 numbers on it are not independently reproducible until its origin is documented or the corpus is replaced. Stated here instead of hidden.
+- **Real-text benchmark provenance**: the 3331-passage file `t2_big_clean.json（现提供 scripts/gen-corpus.mjs 合成语料，出处=仓库脚本、固定种子可复现，替代爬取库）` is scraped Chinese web text with no recorded source metadata; B3 numbers on it are not independently reproducible until its origin is documented or the corpus is replaced. Stated here instead of hidden.
 - **Mathlib dependency is not pinned** (`@master`); reproduction may drift over time.
 - **Lost-in-the-middle is a known phenomenon** (Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, Percy Liang. *Lost in the Middle: How Language Models Use Long Contexts*. arXiv:2307.03172, 2023); the
   probe independently reproduces it on small local models — it is not claimed as a discovery.
