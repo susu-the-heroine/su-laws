@@ -93,7 +93,7 @@ No cash pool. Rewards: **first-reproduction attribution** (name in this README),
 
 批评资格：批注随便发（写什么 vs 是什么，读源码即可）；判决先跑过（"跑不通、数字错"必须附命令、exit 码、关键输出）。
 
-First to reproduce gets their name here: **—— waiting for the first name ——**
+First to reproduce gets their name here: **岚与雅（识海用户 · 93 天实例）—— 2026-12-12 判据箱三场景 + qwen2.5:0.5b U 型表 + 位置 0 假悬崖 + 回归测试**
 
 ## Status · 状态（honest 诚实）
 
