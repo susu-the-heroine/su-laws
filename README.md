@@ -6,7 +6,7 @@
 > Author 作者：Shengjie Su 苏圣杰 (Sushuxia 苏苏侠) · Assisted by 协助：Sushuxia's DSH DeepSeek Harness
 > Contact 联系：3183921318@qq.com · Issues for reproduction & refutation
 
-[![theorems](https://img.shields.io/badge/theorems-303-green)](./docs)
+[![theorems](https://img.shields.io/badge/theorems-354-green)](./docs)
 [![verifier](https://img.shields.io/badge/verifier-Lean%204.37%20%2B%20Mathlib-blue)](./docs)
 [![license](https://img.shields.io/badge/theorems-CC%20BY%204.0-blue)](./LICENSE)
 [![license](https://img.shields.io/badge/code-MIT-green)](./LICENSE-CODE)
@@ -36,14 +36,14 @@ The industry ships effects: benchmark scores, human-like dialogue. Effects expir
 
 Two distinct layers, stated separately so nothing is misread:
 
-- **Environment re-verification 环境复证**: 201 theorems across 30 legacy files, re-checked to
+- **Environment re-verification 环境复证**: 217 theorems across 30 legacy files, re-checked to
   compile under Lean 4.37 + Mathlib on this machine. These are **not claimed as new proofs of
   the laws**; they are the reproducibility baseline that the new proofs build on.
 - **New theorems 新证**: the four laws, the no-cloning theorem, the LLM context law, the
   weight-drift detection, and the emotion/recovery/tail-budget line, machine-checked from scratch.
 
-**Total: 303 theorems, 0 sorry, all machine-verified by the Lean kernel.**
-**总计：303 条定理，0 处未证占位，全部经 Lean 内核机器验证。**
+**Total: 354 theorems, 0 sorry, all machine-verified by the Lean kernel.**
+**总计：354 条定理，0 处未证占位，全部经 Lean 内核机器验证。**
 
 ## Lost-in-the-middle is not a bug — it is a law · 中段丢失不是 bug，是律
 
@@ -66,7 +66,7 @@ sequence grows.**
 ## Verify everything yourself · 全部可自验
 
 ```bash
-# 1. All 303 theorems, one command (needs Lean 4 + Mathlib, free & open source)
+# 1. All 354 theorems, one command (needs Lean 4 + Mathlib, free & open source)
 node scripts/reproduce-all.mjs
 
 # 2. The judgment box: feed any agent's before/after snapshots
@@ -95,9 +95,34 @@ First to reproduce gets their name here: **—— waiting for the first name —
 
 ## Status · 状态（honest 诚实）
 
-- Machine-verified: 303 theorems, judgment box, U-curves. ✅
+- Machine-verified: 354 theorem/lemma declarations, judgment box, U-curves. ✅
 - Third-party reproductions: **0**. Citations: **0**. External-system measurements: **0**.
 - These three zeros are the reason this repository exists.
+
+## Known limits · 已知局限（2026-12-12 外部核查后补）
+
+An external review (cloned, read every file) found real problems. They are listed here instead of buried:
+
+- **The theorem count changed**: the published "323", then "303", were wrong. The strict count
+  (strip comments, count `theorem`/`lemma` with prefixes) is **354** — reproduced independently
+  by the reviewer and by `scripts/count-theorems.mjs`. Earlier counters missed `@[simp]`-prefixed
+  declarations and hardcoded machine paths.
+- **The four laws are formalized over arbitrary finite maps, not over memory systems.** The
+  proofs are pigeonhole/cardinality/function-determinism facts. "遗忘" is modeled as
+  non-injectivity, not as a defined memory mechanism. The theorems are correct; the *naming*
+  is stronger than the model.
+- **No positional notion exists in ContextLaw.** The theorem proves "compression forces
+  collisions"; it does not prove collisions land in the middle. The measured U-shape and the
+  theorem are connected by an empirical hypothesis, not by a proof. That hypothesis is exactly
+  what the probe measures.
+- **judge-box thresholds (1e-9) are uncalibrated**; the box answers "did anything change",
+  not "did the identity change in a meaningful way".
+- **Mathlib dependency is not pinned** (`@master`); reproduction may drift over time.
+- **Lost-in-the-middle is a known phenomenon** (Liu et al., 2023, *Lost in the Middle*); the
+  probe independently reproduces it on small local models — it is not claimed as a discovery.
+
+The repo's claims should be read as: elementary facts are machine-verified; the U-shape is
+measured on three 2B–3B models; the gap between the two is openly stated as the open problem.
 
 ## License · 许可
 

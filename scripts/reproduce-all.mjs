@@ -11,7 +11,7 @@
  *   5. Retention measurement on the 3371-item benchmark (Node only, optional: set BENCH_JSON).
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
@@ -32,14 +32,24 @@ const LEAN = process.env.LEAN_BIN || 'lean'
 const LAKE = process.env.LAKE_BIN || 'lake'
 const leanDir = join(ROOT, 'lean')
 
-// Dependency order. Std-only files first, then Mathlib-line law files.
-const order = [
+// 编译 lean/ 下全部 50 个文件：按已知依赖序先排（Std 线 → Mathlib 30 文件 → 五律），
+// 其余未列出的文件排在后面。全部编译，一个不漏（2026-12-12 外部核查后补全）。
+const knownOrder = [
   'Core', 'Pigeonhole', 'MemoryStructure', 'MemoryClarity', 'MemoryPurity',
   'MemoryForget', 'MemoryInterf', 'MemoryTail', 'EmotionCarrier', 'EmotionConverge',
   'EmotionRecover', 'EmotionRecoverContinuous', 'EmotionQuotient', 'EmotionTrajectory',
   'CarrierChain',
+  'Pinsker', 'SecondOrder', 'CouplingLaw', 'Defect', 'EmotionLaw', 'Gibbs', 'Horizon', 'Invariant',
+  'KLetter', 'LambdaLaw', 'MemoryLaw', 'Noise',
+  'O3Concentration', 'O4Concentration', 'O5Assembly', 'O6Concentration', 'O7Concentration',
+  'O8Concentration', 'O9Concentration', 'O10Concentration', 'O11Concentration',
+  'O12Multistep', 'O13Multistep', 'O14Coarsening', 'O15Limit', 'O16Kernel',
+  'O17Cauchy', 'O18RelaxedBridge', 'O19RealKernel', 'O20Convergence',
   'SecondLaw', 'ThirdLaw', 'ZeroLaw', 'ContextLaw', 'DriftLaw',
 ]
+const onDisk = readdirSync(leanDir).filter((f) => f.endsWith('.lean')).map((f) => f.replace(/\.lean$/, ''))
+const order = [...knownOrder.filter((n) => onDisk.includes(n)), ...onDisk.filter((n) => !knownOrder.includes(n))]
+console.log(`lean/ 文件 ${order.length} 个，逐个编译`)
 for (const name of order) {
   const src = join(leanDir, name + '.lean')
   if (!existsSync(src)) {

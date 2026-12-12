@@ -53,7 +53,15 @@ function phiMem(before, after) {
   let decaySum = 0
   let claritySum = 0
   let kept = 0
-  const mergedWitness = [] // 第二律见证：两个不同条目撞同一个 key
+  // 第二律见证：after 里同一 key 出现多次 = 不同条目撞进同一个 key（合并）
+  const afterKeyCount = new Map()
+  for (const m of after) {
+    if (m && m.key != null) afterKeyCount.set(m.key, (afterKeyCount.get(m.key) || 0) + 1)
+  }
+  const mergedWitness = []
+  for (const [k, c] of afterKeyCount) {
+    if (c > 1) mergedWitness.push({ key: k, count: c })
+  }
   for (const m of before) {
     if (!m || m.key == null) continue
     const pb = m.purity ?? 1
