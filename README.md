@@ -167,10 +167,13 @@ An external review (cloned, read every file) found real problems. They are liste
   (strip comments, count `theorem`/`lemma` with prefixes) is **400** — reproduced independently
   by the reviewer and by `scripts/count-theorems.mjs`. Earlier counters missed `@[simp]`-prefixed
   declarations and hardcoded machine paths.
-- **The four laws are formalized over arbitrary finite maps, not over memory systems.** The
-  proofs are pigeonhole/cardinality/function-determinism facts. "遗忘" is modeled as
-  non-injectivity, not as a defined memory mechanism. The theorems are correct; the *naming*
-  is stronger than the model.
+- **The four laws are formalized over arbitrary finite maps, not over memory systems.（2026-12-12 已补）**
+  The legacy proofs are pigeonhole/cardinality/function-determinism facts; "遗忘" was modeled
+  as non-injectivity, not as a defined memory mechanism. The theorems were correct; the
+  *naming* was stronger than the model. This gap is now closed: `MemorySystem.lean` + `Laws.lean`
+  restate the five laws on a real Memory type (write/lookup/decay/cap), axioms A1–A3, first/second/
+  third law, decay semigroup, purity wall — all kernel-checked, 0 sorry. The old files remain as
+  the boundedness baseline, labeled as such.
 - **No positional notion exists in ContextLaw.** The theorem proves "compression forces
   collisions"; it does not prove collisions land in the middle. The measured U-shape and the
   theorem are connected by an empirical hypothesis, not by a proof. That hypothesis is exactly
