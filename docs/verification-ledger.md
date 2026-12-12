@@ -31,6 +31,6 @@
 - 二 不可克隆信息论下界：NoCloning.lean（M ≤ 2ⁿ + 露馅形式），0 sorry，双内核过。
 - 六 情绪秩拓扑不变性：EmotionLaw.obsRank_reparam_inv，0 sorry，双内核过。
 - 七 衰减半群：Laws.decay_semigroup（decay d1∘decay d2 = decay (d1+d2)），0 sorry，双内核过。
-- 三 离散衰减→幂律收敛：排队（需 Real/ODE 工具，接 O16/O17/O19）。
+- 三 离散衰减→幂律收敛：**原命题更正**——clamp 线性衰减是线性 ODE 的离散化，Ebbinghaus 幂律 R=(1+F·t/S)^(−0.5) 是三次 ODE dR/dt=−(F/2S)·R³ 的解，二者不收敛到彼此；真命题是**一阶吻合**：R ≈ 1−(F/(2S))·t，残差 ~t²。已用 scripts 外数值核验（S=30 天、t=0.1 残差 2.3e-7；t=1 残差 2.3e-5），Lean 形式化（Taylor 界）排队。丑话先写：原命题假，纠正后的命题真。
 - 四 容量-精度加权下界：排队（需重排不等式/排序工具）。
 - 五 中段碰撞精确分布：排队（需概率/期望工具）。
