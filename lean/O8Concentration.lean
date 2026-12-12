@@ -11,7 +11,8 @@ open O4Concentration O6Concentration
 
 variable {m : ℕ}
 
-/-- 段界：|c|≤1 时 exp(θc) ≤ ((1−c)/2)·exp(−θ) + ((1+c)/2)·exp θ。
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 段界：|c|≤1 时 exp(θc) ≤ ((1−c)/2)·exp(−θ) + ((1+c)/2)·exp θ。
 这是凸性（exp 的弦）能给的最紧形式，右端恰为 cosh θ + c·sinh θ。 -/
 theorem exp_segment_bound (c θ : ℝ) (hc : |c| ≤ 1) :
     Real.exp (θ * c) ≤ ((1 - c) / 2) * Real.exp (-θ) + ((1 + c) / 2) * Real.exp θ := by

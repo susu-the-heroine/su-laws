@@ -15,7 +15,8 @@ open Real
 
 variable {m : ℕ}
 
-/-- 单估计尖尾：P(|f̂−c| ≥ t) ≤ 2e^{−n·t²/2}（Hoeffding 尖常数替代 Chebyshev）。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 单估计尖尾：P(|f̂−c| ≥ t) ≤ 2e^{−n·t²/2}（Hoeffding 尖常数替代 Chebyshev）。 -/
 theorem singleTailSharp {J : Fin m → ℝ} {c : ℝ} (hJ0 : ∀ a, 0 ≤ J a) (hJ1 : ∀ a, J a ≤ 1)
     (hmu : mu J = c) (hm : 0 < m) (n : ℕ) (hn : 0 < n) (t : ℝ) (ht : 0 < t) :
     ((Finset.univ.filter (fun ω : Fin n → Fin m => t ≤ |fhat J n ω - c|)).card : ℝ)

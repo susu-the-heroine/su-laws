@@ -1,7 +1,8 @@
 import Std
 import EmotionTrajectory
 import Pigeonhole
-/-! EmotionConverge · 情绪轨迹复杂度收敛定理（2026-12-11，收口）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! EmotionConverge · 情绪轨迹复杂度收敛定理（2026-12-11，收口）
   只 import Std，本机可复现。把 obsCount 的单调、上界、无限严格上升不可能
   三样装配件拧成收敛定理：有限字母表上，去重状态数最终恒定。 -/
 

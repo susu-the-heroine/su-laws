@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 // 严格计数：剥注释、认前缀（private/protected/noncomputable/@[simp]），按行首 theorem/lemma
 // 用法：node scripts/count-theorems.mjs [dir]（默认 ../lean）
 import { readFileSync, readdirSync } from 'node:fs'

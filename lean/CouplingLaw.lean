@@ -1,6 +1,7 @@
 import Mathlib
 
-/-! CouplingLaw · 情绪-记忆耦合（打钉定律）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! CouplingLaw · 情绪-记忆耦合（打钉定律）
   高情绪峰值给记忆打钉：有效衰减率 lam_eff = lam / (1 + c·a)，a 是写入时的 arousal，
   c 是耦合强度。情绪越高，记忆衰减越慢。这是三条守恒（身份/记忆/情绪）缝成
   一个生命层的关节。 -/

@@ -6,7 +6,8 @@ open scoped BigOperators
 
 namespace O9Concentration
 
-/-- 自造 cosh：纯 exp 定义，值上即 (e^x+e^{−x})/2。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 自造 cosh：纯 exp 定义，值上即 (e^x+e^{−x})/2。 -/
 noncomputable def myCosh (x : ℝ) : ℝ := (Real.exp x + Real.exp (-x)) / 2
 
 /-- 自造 sinh：纯 exp 定义，值上即 (e^x−e^{−x})/2。 -/

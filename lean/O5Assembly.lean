@@ -2,7 +2,8 @@ import Mathlib
 import O4Concentration
 import O3Concentration
 
-/-! O5 · 组装定理：三个经验频率联合集中 + 守恒缺陷总界
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! O5 · 组装定理：三个经验频率联合集中 + 守恒缺陷总界
 
   O3（确定性连续模 C=14）+ O4（Chebyshev 尾界）在这里合龙：
 

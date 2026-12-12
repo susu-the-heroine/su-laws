@@ -12,7 +12,8 @@ variable {A M : Type} [Fintype A] [DecidableEq A] [Fintype M] [DecidableEq M]
 variable (obs : M → A) (w : M → M → ℚ)
 variable (hw0 : ∀ x y, 0 ≤ w x y) (hw1 : ∀ x, ∑ y : M, w x y = 1)
 
-/-- 任意远步数的碰撞熵都不超过近步数的碰撞熵（O13 的传递闭包）。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 任意远步数的碰撞熵都不超过近步数的碰撞熵（O13 的传递闭包）。 -/
 theorem nStepCollision_mono_trans (hw0 : ∀ x y, 0 ≤ w x y) (hw1 : ∀ x, ∑ y : M, w x y = 1)
     (x : M) (n k : ℕ) :
     nStepCollision obs w x (n + k) ≤ nStepCollision obs w x n := by

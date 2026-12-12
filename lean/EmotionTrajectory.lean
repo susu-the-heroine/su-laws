@@ -1,5 +1,6 @@
 import Std
-/-! EmotionTrajectory · 情绪轨迹的复杂度收敛（2026-12-11，第一批引理）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! EmotionTrajectory · 情绪轨迹的复杂度收敛（2026-12-11，第一批引理）
   只 import Std，字母表取 Fin N，本机可复现。
 
   实验对应（轨迹层 v0）：随窗口拉长，可观测秩 3 → 3 → 2 → 2 → 2，收敛。

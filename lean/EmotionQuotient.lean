@@ -2,7 +2,8 @@ import Std
 import EmotionTrajectory
 import EmotionConverge
 import Pigeonhole
-/-! EmotionQuotient · 情绪轨迹的可观测商等价（2026-12-11，情绪线最后一块）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! EmotionQuotient · 情绪轨迹的可观测商等价（2026-12-11，情绪线最后一块）
   只 import Std，本机可复现。
 
   可观测商：把观测值相同的情绪状态合并（g : Fin N → Fin M 是观测映射），

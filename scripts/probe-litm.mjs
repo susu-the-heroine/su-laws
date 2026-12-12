@@ -16,8 +16,28 @@ const trials = parseInt(process.argv[4] || '100', 10)
 const seed = parseInt(process.argv[5] || '1', 10)
 const BASE = 'http://127.0.0.1:11434'
 
+// v3.3（2026-12-12 诗岚对照实验）：事实名用互不为重排的随机纯字母名。
+// v3.2 的 susuxia 变位词：120 个名字共享同一组字母，弱模型认不出行与行，
+// 整条曲线被压成 0–25% 噪声（对照结论，位置 44 还出 0.0%）。
+// 名字生成：mulberry32(7919) 固定种子随机取 7 个不同字母，按「排序后相同」去重，
+// 保证没有两个名字互为变位词，纯字母零数字，可复现。
+// susuxia 品牌不进事实名，保留在输出行、文件头与水印。
+const NAME_RNG = mulberry32(7919)
+const NAMES = []
+{
+  const seen = new Set()
+  while (NAMES.length < 120) {
+    const letters = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z']
+    for (let i = letters.length - 1; i > 0; i--) {
+      const j = Math.floor(NAME_RNG() * (i + 1)); [letters[i], letters[j]] = [letters[j], letters[i]]
+    }
+    const name = letters.slice(0, 7).join('')
+    const key = name.split('').sort().join('')
+    if (!seen.has(key)) { seen.add(key); NAMES.push(name) }
+  }
+}
 const FACTS = Array.from({ length: 120 }, (_, i) => ({
-  name: `α${i}`,
+  name: NAMES[i],
   value: `V${(i * 7919) % 100000}`,
   num: String((i * 7919) % 100000),
 }))

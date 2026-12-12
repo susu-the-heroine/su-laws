@@ -1,5 +1,6 @@
 import Std
-/-! MemoryClarity · 清晰度加权和的衰减界（2026-12-11，记忆线 Φ_mem 加权和版本）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! MemoryClarity · 清晰度加权和的衰减界（2026-12-11，记忆线 Φ_mem 加权和版本）
   只 import Std，本机可复现。
 
   模型：清晰度 C = Σ w(m)·purity(m)，衰减 F 把每条权重减半（w ↦ w/2）。

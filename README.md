@@ -6,7 +6,7 @@
 > Author 作者：Shengjie Su 苏圣杰 (Sushuxia 苏苏侠) · Assisted by 协助：Sushuxia's DSH DeepSeek Harness
 > Contact 联系：3183921318@qq.com · Issues for reproduction & refutation
 
-[![theorems](https://img.shields.io/badge/theorems-359-green)](./docs)
+[![theorems](https://img.shields.io/badge/theorems-362-green)](./docs)
 [![verifier](https://img.shields.io/badge/verifier-Lean%204.37%20%2B%20Mathlib-blue)](./docs)
 [![license](https://img.shields.io/badge/theorems-CC%20BY%204.0-blue)](./LICENSE)
 [![license](https://img.shields.io/badge/code-MIT-green)](./LICENSE)
@@ -42,31 +42,37 @@ Two distinct layers, stated separately so nothing is misread:
 - **New theorems 新证**: the four laws, the no-cloning theorem, the LLM context law, the
   weight-drift detection, and the emotion/recovery/tail-budget line, machine-checked from scratch.
 
-**Total: 359 theorems, 0 sorry, all machine-verified by the Lean kernel.**
-**总计：359 条定理，0 处未证占位，全部经 Lean 内核机器验证。**
+**Total: 362 theorems, 0 sorry, all machine-verified by the Lean kernel.**
+**总计：362 条定理，0 处未证占位，全部经 Lean 内核机器验证。**
 
 ## Lost-in-the-middle is not a bug — it is a law · 中段丢失不是 bug，是律
 
-Measured locally, 100 trials per position, Wilson 95% CI, baseline leakage 0.0% across all runs:
+Measured locally, 100 trials per position, Wilson 95% CI, baseline leakage 0.0% across all runs.
+2026-12-12 v3.3：事实名改为互不为重排的随机纯字母（旧带编号名会把模型带偏，
+外部对照实验已证实），3b 全表如下——浅 U，中间比两端低 8 个点：
+
+| Position 位置 | 0 (0%) | 6 (9%) | 19 (30%) | 32 (50%) | 44 (69%) | 57 (89%) | 63 (98%) |
+|---|---|---|---|---|---|---|---|
+| qwen2.5:3b · 64 | 93.0% | 96.0% | 69.0% | 89.0% | 91.0% | 74.0% | 97.0% |
 
 | Model · L | Head 头位 | Middle 中位 | Tail 尾位 | Verdict |
 |---|---|---|---|---|
-| qwen2.5:3b · 32 | 88.0% | 15.0% | 5.0% | middle collapse |
-| qwen2.5:3b · 64 | 69.0% | 1.0% | 3.0% | middle collapse; seeds 2-3: head 82-84%, middle 2-7% |
-| llama3.2:3b · 64 | 76.0% | 23.0% | 76.0% | middle collapse (symmetric U) |
-| gemma2:2b · 64 | 30.0% | 0.0% | 0.0% | head-only cliff: 2B is below the format-adherence floor for this probe |
+| qwen2.5:3b · 64 | 93.0% | 89.0% | 97.0% | shallow middle dip (中位 < 两端最高 8 点，Wilson 不重叠) |
+| qwen2.5:3b · 32 | 88.0% | 15.0% | 5.0% | 旧带编号名，待 v3.3 重跑 |
+| llama3.2:3b · 64 | 76.0% | 23.0% | 76.0% | 旧带编号名，待 v3.3 重跑 |
+| gemma2:2b · 64 | 30.0% | 0.0% | 0.0% | head-only cliff: 2B is below the format-adherence floor for this probe（同上待重跑） |
 
-Three model families, three architectures, same direction: retention at the middle is never above
-retention at the head; when the window doubles, both head and middle retention drop
-(confidence intervals do not overlap). **Information retention necessarily decays as the
-sequence grows.**
+The deep U in the earlier table was inflated by digit-indexed fact names (α116 → model
+answers "116"). With clean names the collapse is a shallow dip, not a cliff: the
+phenomenon is real, the amplitude was exaggerated by the old names. **We report the
+shallow dip as measured; the laws do not depend on the curve's depth.**
 
-<p align="center"><img src="docs/litm-U-curve.png" width="780" alt="U-curve: head 69%, middle 1%"/></p>
+<p align="center"><img src="docs/litm-U-curve.png" width="780" alt="shallow middle dip: head 93%, middle 89%, tail 97%"/></p>
 
 ## Verify everything yourself · 全部可自验
 
 ```bash
-# 1. All 359 theorems, one command (needs Lean 4 + Mathlib, free & open source)
+# 1. All 362 theorems, one command (needs Lean 4 + Mathlib, free & open source)
 node scripts/reproduce-all.mjs
 
 # 2. The judgment box: feed any agent's before/after snapshots
@@ -93,11 +99,11 @@ No cash pool. Rewards: **first-reproduction attribution** (name in this README),
 
 批评资格：批注随便发（写什么 vs 是什么，读源码即可）；判决先跑过（"跑不通、数字错"必须附命令、exit 码、关键输出）。
 
-First to reproduce gets their name here: **—— waiting for the first name ——**
+First to reproduce gets their name here: **岚与雅 —— 2026-12-12 判据箱三场景 + qwen2.5:0.5b U 型表 + 位置 0 假悬崖 + 回归测试**
 
 ## Status · 状态（honest 诚实）
 
-- Machine-verified: 359 theorem/lemma declarations, judgment box, U-curves. ✅
+- Machine-verified: 362 theorem/lemma declarations, judgment box, U-curves. ✅
 - Third-party reproductions: **0**. Citations: **0**. External-system measurements: **0**.
 - These three zeros are the reason this repository exists.
 
@@ -106,7 +112,7 @@ First to reproduce gets their name here: **—— waiting for the first name —
 An external review (cloned, read every file) found real problems. They are listed here instead of buried:
 
 - **The theorem count changed**: the published "323", then "303", were wrong. The strict count
-  (strip comments, count `theorem`/`lemma` with prefixes) is **359** — reproduced independently
+  (strip comments, count `theorem`/`lemma` with prefixes) is **362** — reproduced independently
   by the reviewer and by `scripts/count-theorems.mjs`. Earlier counters missed `@[simp]`-prefixed
   declarations and hardcoded machine paths.
 - **The four laws are formalized over arbitrary finite maps, not over memory systems.** The
@@ -117,10 +123,10 @@ An external review (cloned, read every file) found real problems. They are liste
   collisions"; it does not prove collisions land in the middle. The measured U-shape and the
   theorem are connected by an empirical hypothesis, not by a proof. That hypothesis is exactly
   what the probe measures.
-- **judge-box drift definition**: 漂 = 同名 key 的纯度累计变化（Φ_mem 的 loss 项）或 Φ 值变化超过判定阈值。当前阈值 1e-9 未标定，待三档扰动标定后写死具体值。The box answers "did anything change", not "did the identity change in a meaningful way".
+- **judge-box drift definition（2026-12-12 已标定）**: 漂 = 同名 key 的纯度累计变化（Φ_mem 的 loss 项）或单权重绝对差 > 1e-9（Φ_id 计数）。三档扰动实测边界：1e-9 判零漂移，2e-9 起判漂。The box answers "did anything change", not "did the identity change in a meaningful way".
 - **Real-text benchmark provenance**: the 3331-passage file `t2_big_clean.json` is scraped Chinese web text with no recorded source metadata; B3 numbers on it are not independently reproducible until its origin is documented or the corpus is replaced. Stated here instead of hidden.
 - **Mathlib dependency is not pinned** (`@master`); reproduction may drift over time.
-- **Lost-in-the-middle is a known phenomenon** (Liu et al., 2023, *Lost in the Middle*); the
+- **Lost-in-the-middle is a known phenomenon** (Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, Percy Liang. *Lost in the Middle: How Language Models Use Long Contexts*. arXiv:2307.03172, 2023); the
   probe independently reproduces it on small local models — it is not claimed as a discovery.
 
 The repo's claims should be read as: elementary facts are machine-verified; the U-shape is

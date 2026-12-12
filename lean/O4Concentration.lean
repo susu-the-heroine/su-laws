@@ -1,6 +1,7 @@
 import Mathlib
 
-/-! O4 · 有限样本经验集中（Hoeffding 层 · 自有证明）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! O4 · 有限样本经验集中（Hoeffding 层 · 自有证明）
 
   不借任何集中不等式库。样本空间 Ω = Fin n → Fin m，各坐标独立均匀。
   全部结论都是有限和代数：

@@ -2,6 +2,7 @@ import Mathlib
 import Std
 
 /-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）
 人格守恒 · λ 定律底座（LambdaLaw.lean）
 L5 闭式 λ(q₀,q₁) = D(x̃‖q₀) + D(x̃‖1−q₁) − D(x̃‖q₁) 的形式化起点：
 先立 D 的镜像/平移结构引理，为 λ 的域外规范化（取最小两个速率）和镜像对称铺路。

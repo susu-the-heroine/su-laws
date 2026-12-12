@@ -16,7 +16,7 @@
  */
 import { readFileSync } from 'node:fs'
 
-const EPS = 1e-9
+const EPS = 1e-9 // 标定值（2026-12-12 三档实测：≤1e-9 零漂移，>1e-9 计漂移）
 
 /* ---------- Φ_id：权重漂移（对应 DriftLaw） ---------- */
 function phiId(before, after) {

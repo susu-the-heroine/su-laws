@@ -9,7 +9,8 @@ variable {A M : Type} [Fintype A] [DecidableEq A] [Fintype M] [DecidableEq M]
 variable (obs : M → A) (w : M → M → ℚ)
 variable (hw0 : ∀ x y, 0 ≤ w x y) (hw1 : ∀ x, ∑ y : M, w x y = 1)
 
-/-- 一步观测质量：从 x 出发第一步看到 a 的概率。 -/
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）- 一步观测质量：从 x 出发第一步看到 a 的概率。 -/
 def oneStepMass (x : M) (a : A) : ℚ := ∑ y : M, if obs y = a then w x y else 0
 
 /-- 两步联合观测质量：先看到 a、再看到 b 的概率。 -/

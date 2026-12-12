@@ -1,5 +1,6 @@
 import Std
-/-! Pigeonhole · 有限字母表的去重上限（2026-12-11，三守恒情绪线）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! Pigeonhole · 有限字母表的去重上限（2026-12-11，三守恒情绪线）
   只 import Std，本机可复现。这是 obsCount ≤ N 的根：
   Fin (N+1) → Fin N 必有碰撞；无重复列表长度 ≤ N。 -/
 

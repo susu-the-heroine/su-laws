@@ -1,6 +1,7 @@
 import Std
 import MemoryInterf
-/-! MemoryForget · 遗忘算子 F 的回收界定理（2026-12-11，记忆线第二条主定理）
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! MemoryForget · 遗忘算子 F 的回收界定理（2026-12-11，记忆线第二条主定理）
   只 import Std，本机可复现。
 
   实验对应（实验二·复现回收）：review:true 一次强化，纯度分差变化中位 -0.002，

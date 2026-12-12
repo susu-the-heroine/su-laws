@@ -1,7 +1,8 @@
 import Mathlib
 import Std
 
-/-! T1 · 商链定理（有限确定性底座）· Lean 形式化
+/-
+ 苏氏三守恒定律 · 苏苏侠（susuxia）! T1 · 商链定理（有限确定性底座）· Lean 形式化
     缺陷 = 商距离；链收敛到双模拟；有限链在 |X|² 步内稳定。 -/
 
 abbrev Alpha := Nat
