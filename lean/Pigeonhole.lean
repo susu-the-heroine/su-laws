@@ -255,7 +255,7 @@ theorem nodup_attach {α : Type} : ∀ l : List α, l.Nodup → l.attach.Nodup :
     (f := fun a mem => (⟨a, mem⟩ : { x // x ∈ l })) l
     (H := fun a mem => mem)
     (by intro a ha b hb heq; exact congrArg (fun z : { x // x ∈ l } => z.1) heq) hnd
-  simpa [List.attach, List.pmap] using h
+  simpa [List.attach, List.attachWith] using h
 
 /-- 无重复列表的长度上界：Fin N 里挑不出超过 N 个互不相同的元素。 -/
 theorem nodup_length_le {N : Nat} : ∀ l : List (Fin N), l.Nodup → l.length ≤ N := by

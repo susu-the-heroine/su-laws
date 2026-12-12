@@ -63,7 +63,14 @@ for (const name of order) {
     console.log(`FAIL  lean/${name} :: missing`)
     continue
   }
-  run('lean/' + name, LAKE, ['env', LEAN, src], { cwd: lakeCwd })
+  if (MATHLIB_DIR) {
+    // 离线通道：-R 定模块根、-o 出 olean 供兄弟文件 import，LEAN_PATH 让 import 找到它们
+    const olean = src + '.olean'
+    run('lean/' + name, LAKE, ['env', LEAN, '-R', leanDir, '-o', olean, src],
+      { cwd: lakeCwd, env: { ...process.env, LEAN_PATH: leanDir } })
+  } else {
+    run('lean/' + name, LAKE, ['env', LEAN, src], { cwd: lakeCwd })
+  }
 }
 
 // Judgment box self-test
