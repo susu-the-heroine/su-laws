@@ -83,7 +83,7 @@ theorem deterministic_kernel_normalized (obs : M → A) :
     kernelNormalized (deltaKernel obs) := by
   dsimp [kernelNormalized, deltaKernel]
   intro y
-  have h := Finset.sum_ite_eq (α := A) (β := ℚ) Finset.univ (obs y) (fun a : A => 1)
+  have h := Finset.sum_ite_eq (ι := A) (M := ℚ) Finset.univ (obs y) (fun a : A => 1)
   simpa using h
 
 end O16Kernel

@@ -175,7 +175,7 @@ lemma xbar_cross (q0 q1 : ℝ) (hq0 : 0 < q0) (h01 : q0 < q1) (h1m : q1 < 1 - q1
     calc
       (A / B) * C + (1 - A / B) * (-A) = (A / B) * (C + A) - A := by ring
       _ = (A / B) * B - A := by rw [hBsum]
-      _ = 0 := by field_simp [hBne]
+      _ = 0 := by field_simp [hBne]; ring
   have hdiff : D (A / B) q0 - D (A / B) q1 = 0 := by
     rw [hsub, hnegA, hzero]
   exact sub_eq_zero.mp hdiff
@@ -228,8 +228,10 @@ lemma hasDerivAt_D_first (x q : ℝ) (hx0 : 0 < x) (hx1 : x < 1) (hq0 : 0 < q) (
   have h2 : HasDerivAt (fun t : ℝ => (1 - t) * log ((1 - t) / (1 - q)))
       (-log ((1 - x) / (1 - q)) - 1) x := by
     have hsub1 : HasDerivAt (fun t : ℝ => 1 - t) (-1) x := by
-      simpa using ((hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id x) :
-        HasDerivAt (fun t : ℝ => 1 - t) (0 - 1) x)
+      convert ((hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id x)) using 1
+      · ext u
+        simp
+      · norm_num
     have hdiv2 : HasDerivAt (fun t : ℝ => (1 - t) / (1 - q)) ((-1) / (1 - q)) x :=
       hsub1.div_const (1 - q)
     have hlog2 : HasDerivAt (fun t : ℝ => log ((1 - t) / (1 - q)))
@@ -239,7 +241,7 @@ lemma hasDerivAt_D_first (x q : ℝ) (hx0 : 0 < x) (hx1 : x < 1) (hq0 : 0 < q) (
         ((-1) * log ((1 - x) / (1 - q)) + (1 - x) * (((-1) / (1 - q)) / ((1 - x) / (1 - q)))) x :=
       hsub1.mul hlog2
     have hd2 : (1 - x) * (((-1) / (1 - q)) / ((1 - x) / (1 - q))) = -1 := by
-      field_simp [ne_of_gt (by linarith : 0 < 1 - x), ne_of_gt (by linarith : 0 < 1 - q)]; ring
+      field_simp [ne_of_gt (by linarith : 0 < 1 - x), ne_of_gt (by linarith : 0 < 1 - q)]
     have hd2sum : (-1) * log ((1 - x) / (1 - q)) + (1 - x) * (((-1) / (1 - q)) / ((1 - x) / (1 - q)))
         = -log ((1 - x) / (1 - q)) - 1 := by
       rw [hd2]
@@ -252,7 +254,8 @@ lemma hasDerivAt_D_first (x q : ℝ) (hx0 : 0 < x) (hx1 : x < 1) (hq0 : 0 < q) (
       (log (x / q) - log ((1 - x) / (1 - q))) x := by
     have hd : (log (x / q) + 1) + (-log ((1 - x) / (1 - q)) - 1) = log (x / q) - log ((1 - x) / (1 - q)) := by
       ring
-    simpa [hd] using hsum0
+    convert hsum0 using 2
+    ring
   exact hsum
 
 /-- R 的导数显式：
@@ -276,7 +279,7 @@ lemma hasDerivAt_R (q0 q1 x : ℝ) (hx0 : 0 < x) (hx1 : x < 1)
 lemma xstar_defining (q0 q1 : ℝ) (hden : (1 - q0) * q1 ^ 2 + q0 * (1 - q1) ^ 2 ≠ 0) :
     xstar q0 q1 * ((1 - q0) * q1 ^ 2 + q0 * (1 - q1) ^ 2) = q0 * (1 - q1) ^ 2 := by
   unfold xstar
-  field_simp [hden]
+  exact div_mul_cancel₀ (q0 * (1 - q1) ^ 2) hden
 
 /-- x* ∈ (0,1)（假设 0<q0、0<q1、q0<1、q1<1）。 -/
 lemma xstar_pos (q0 q1 : ℝ) (hq0 : 0 < q0) (hq1 : 0 < q1) (hq0l : q0 < 1) (hq1l : q1 < 1) :
@@ -365,7 +368,7 @@ lemma hasDerivAt_R_xstar (q0 q1 : ℝ) (hq0 : 0 < q0) (h01 : q0 < q1) (h1m : q1 
     have hr3 : 0 < q1 / (1 - q1) := div_pos hq1 hm1
     rw [← Real.log_mul (ne_of_gt h12) (ne_of_gt hr3)]
     congr 1
-    field_simp [ne_of_gt hq0, ne_of_gt hm1, ne_of_gt hxm]; ring
+    field_simp [ne_of_gt hq0, ne_of_gt hm1, ne_of_gt hxm]
   have hder1 : HasDerivAt (fun t : ℝ => R q0 q1 t)
       (log (x * q1 ^ 2 * (1 - q0) / (q0 * (1 - x) * (1 - q1) ^ 2))) x := by
     simpa [hdlog] using hder
@@ -440,7 +443,7 @@ lemma hasDerivAt_R_simple (q0 q1 x : ℝ) (hx0 : 0 < x) (hx1 : x < 1)
     have hr3 : 0 < q1 / (1 - q1) := div_pos hq1 hm1
     rw [← Real.log_mul (ne_of_gt h12) (ne_of_gt hr3)]
     congr 1
-    field_simp [ne_of_gt hq0, ne_of_gt hm1, ne_of_gt hxm]; ring
+    field_simp [ne_of_gt hq0, ne_of_gt hm1, ne_of_gt hxm]
   simpa [Rp, hdlog] using hder
 
 /-- x* 处 Rp = 0：x* 的刻画方程（xstar_defining）恰使 log 参数为 1。 -/
@@ -563,11 +566,9 @@ lemma Rp_strictMonoOn (q0 q1 : ℝ) (hq0 : 0 < q0) (hq1 : 0 < q1) (hq0l : q0 < 1
     have h1 : t * q1 ^ 2 * (1 - q0) / (q0 * (1 - t) * (1 - q1) ^ 2)
         = t / (1 - t) * (q1 ^ 2 * (1 - q0) / (q0 * (1 - q1) ^ 2)) := by
       field_simp [ne_of_gt htm, ne_of_gt hq0, pow_ne_zero 2 (ne_of_gt hm1)]
-      ring
     have h2 : s * q1 ^ 2 * (1 - q0) / (q0 * (1 - s) * (1 - q1) ^ 2)
         = s / (1 - s) * (q1 ^ 2 * (1 - q0) / (q0 * (1 - q1) ^ 2)) := by
       field_simp [ne_of_gt hsm, ne_of_gt hq0, pow_ne_zero 2 (ne_of_gt hm1)]
-      ring
     rwa [h1, h2]
 
 /-- 符号引理 1：x* < c（且 c∈(0,1)）⇒ 0 < Rp c（Rp 严格增 + Rp x* = 0）。 -/

@@ -19,12 +19,12 @@ def collision (p : A → ℚ) : ℚ := ∑ a : A, p a ^ 2
 
 /-- 局部：和的绝对值不超过绝对值的和（Finset 归纳）。 -/
 theorem finset_abs_sum_le_sum_abs (s : Finset A) (f : A → ℚ) :
-    |∑ a in s, f a| ≤ ∑ a in s, |f a| := by
+    |∑ a ∈ s, f a| ≤ ∑ a ∈ s, |f a| := by
   classical
   refine Finset.induction_on s (by simp) ?_
   intro a s ha ih
   rw [Finset.sum_insert ha, Finset.sum_insert ha]
-  exact le_trans (abs_add (f a) (∑ x in s, f x)) (add_le_add_left ih (|f a|))
+  exact le_trans (abs_add_le (f a) (∑ x ∈ s, f x)) (add_le_add_right ih (|f a|))
 
 /-- 局部：非负且总质量 ≤1 的分布，单点 ≤1。 -/
 theorem le_one_of_sum_le (p : A → ℚ) (hp0 : ∀ a, 0 ≤ p a) (hps : ∑ a : A, p a ≤ 1) :
@@ -33,7 +33,7 @@ theorem le_one_of_sum_le (p : A → ℚ) (hp0 : ∀ a, 0 ≤ p a) (hps : ∑ a :
   have hsingle : p a ≤ ∑ a' : A, p a' := by
     have hdecomp : (∑ a' : A, p a') = p a + ∑ a' : A, (if a' = a then 0 else p a') := by
       rw [show p a = ∑ a' : A, (if a' = a then p a else 0) by
-        have h := Finset.sum_ite_eq' (α := A) (β := ℚ) Finset.univ a (fun a' => p a')
+        have h := Finset.sum_ite_eq' (ι := A) (M := ℚ) Finset.univ a (fun a' => p a')
         simpa using h.symm]
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl ?_

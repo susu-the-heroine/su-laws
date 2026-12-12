@@ -131,6 +131,7 @@ function report(label, id, mem, emo) {
   lines.push(
     `Φ_emo : obsRank ${emo.obsRankBefore} → ${emo.obsRankAfter}，平均差 ${emo.meanAbsDiff.toFixed(6)}`,
     `判决  : ${v}`,
+    `律挂钩: Φ_id → Laws.zero_law（保留键数 ≤ 容量）/ DriftLaw（漂移有界可累加）；Φ_mem → Laws.second_law（衰减不创造）+ Laws.third_law（同键最大强度非增）/ MemoryLaw（纯度加权和）；Φ_emo → EmotionLaw（obsRank 收敛）/ MiddleBridge（中段碰撞 ≥ L−C）`,
   )
   console.log(lines.join('\n'))
   return { same: v.startsWith('还是'), id, mem, emo }

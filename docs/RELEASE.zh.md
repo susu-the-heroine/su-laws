@@ -70,7 +70,10 @@ node reproduce-all.mjs
 ```
 
 三层验证一条命令跑完：Std 线 15 文件 67 定理、Mathlib 线 30 文件 217 定理 + 四定律/LLM/漂移新证、判据箱自测。
-总账：**362 条定理，0 sorry，全部机器验证**（Lean 4.37 / Mathlib）。
+两笔账分开报：
+- 声明数（静态）：**371 条** theorem/lemma 声明（count-theorems.mjs 机器计数）。
+- 可编译数（当前环境）：**53/53 文件全部通过 Lean 4.37.0-rc2 内核，0 sorry，reproduce-all exit=0**
+  （2026-12-12 全量复证；此前 24 个文件因 v4.37 API 漂移编译失败，已当天全部修复）。
 
 ## 7. 参数标定与实测
 

@@ -51,6 +51,7 @@ const knownOrder = [
   'O17Cauchy', 'O18RelaxedBridge', 'O19RealKernel', 'O20Convergence',
   'FirstLaw',
   'SecondLaw', 'ThirdLaw', 'ZeroLaw', 'ContextLaw', 'DriftLaw', 'MiddleBridge',
+  'MemorySystem', 'Laws',
 ]
 const onDisk = readdirSync(leanDir).filter((f) => f.endsWith('.lean')).map((f) => f.replace(/\.lean$/, ''))
 const order = [...knownOrder.filter((n) => onDisk.includes(n)), ...onDisk.filter((n) => !knownOrder.includes(n))]
@@ -65,7 +66,7 @@ for (const name of order) {
   }
   if (MATHLIB_DIR) {
     // 离线通道：-R 定模块根、-o 出 olean 供兄弟文件 import，LEAN_PATH 让 import 找到它们
-    const olean = src + '.olean'
+    const olean = src.replace(/\.lean$/, '.olean')
     run('lean/' + name, LAKE, ['env', LEAN, '-R', leanDir, '-o', olean, src],
       { cwd: lakeCwd, env: { ...process.env, LEAN_PATH: leanDir } })
   } else {

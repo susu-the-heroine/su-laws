@@ -96,7 +96,8 @@ theorem card_union3_le {α : Type*} [Fintype α] [DecidableEq α] (P1 P2 P3 : α
     _ ≤ (Finset.univ.filter P1 ∪ Finset.univ.filter P2).card + (Finset.univ.filter P3).card :=
           Finset.card_union_le _ _
     _ ≤ (Finset.univ.filter P1).card + (Finset.univ.filter P2).card + (Finset.univ.filter P3).card := by
-          exact add_le_add_right (Finset.card_union_le _ _) _
+          exact add_le_add_left (Finset.card_union_le (Finset.univ.filter P1) (Finset.univ.filter P2))
+            (Finset.univ.filter P3).card
 
 /-- 频率估计 ∈ [0,1]。 -/
 theorem fhat_range {J : Fin m → ℝ} (hJ0 : ∀ a, 0 ≤ J a) (hJ1 : ∀ a, J a ≤ 1)
@@ -144,12 +145,9 @@ theorem singleTail {J : Fin m → ℝ} {c : ℝ} (hJ0 : ∀ a, 0 ≤ J a) (hJ1 :
           have hv := var_le_quarter (J := J) hJ0 hJ1 hm
           have hnt2 : 0 < n * t ^ 2 := mul_pos hnpos (pow_pos ht 2)
           rw [show (∑ a, cen J a ^ 2) / (m * n * t ^ 2) = ((∑ a, cen J a ^ 2) / m) / (n * t ^ 2) by
-            field_simp [hm0, hnt2.ne']
-            left
-            ring]
+            field_simp [hm0, hnt2.ne']]
           rw [show 1 / (4 * n * t ^ 2) = (1 / 4) / (n * t ^ 2) by
-            field_simp [hnt2.ne']
-            ring]
+            field_simp [hnt2.ne']]
           exact div_le_div_of_nonneg_right hv (le_of_lt hnt2)
 
 /-- 三经验频率联合集中 + 守恒缺陷总界（组装定理本体）。 -/

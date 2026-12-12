@@ -68,7 +68,10 @@ theorem mySinh_le_mul_myCosh {x : ℝ} (hx : 0 ≤ x) : mySinh x ≤ x * myCosh 
     intro t ht
     have h1 := (hasDerivAt_id t).hasDerivWithinAt (s := Set.Ici t)
     have h2 := (hasDerivAt_myCosh t).hasDerivWithinAt (s := Set.Ici t)
-    simpa using h1.mul h2
+    convert (h1.mul h2) using 1
+    · ext u
+      simp
+    · simp
   have ha : mySinh 0 ≤ 0 * myCosh 0 := by
     unfold mySinh
     simp [Real.exp_zero]
@@ -94,7 +97,9 @@ theorem myCosh_le_exp_sq {x : ℝ} (hx : 0 ≤ x) : myCosh x ≤ Real.exp (x ^ 2
       have h1 : ContinuousAt (fun u : ℝ => Real.exp u) t := Real.continuous_exp.continuousAt
       have h2 : ContinuousAt (fun u : ℝ => Real.exp (-u)) t := Real.continuous_exp.continuousAt.comp continuous_neg.continuousAt
       exact (h1.add h2).div_const 2
-    simpa [pow_two] using (hexp.mul hc).continuousWithinAt
+    convert ((hexp.mul hc).continuousWithinAt) using 1
+    funext u
+    simp [pow_two]
   have hf' : ∀ t ∈ Set.Ico 0 x, HasDerivWithinAt (fun u => Real.exp (-(u ^ 2 / 2)) * myCosh u)
       (Real.exp (-(t ^ 2 / 2)) * (mySinh t - t * myCosh t)) (Set.Ici t) t := by
     intro t ht

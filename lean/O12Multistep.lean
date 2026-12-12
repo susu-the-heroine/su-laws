@@ -43,7 +43,7 @@ theorem oneStepMass_sum_eq_one (hw1 : ∀ x, ∑ y : M, w x y = 1) (y : M) :
   rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)]
   have hsing : ∀ z : M, ∑ b : A, (if obs z = b then w y z else 0) = w y z := by
     intro z
-    have h := Finset.sum_ite_eq' (α := A) (β := ℚ) Finset.univ (obs z) (fun b : A => w y z)
+    have h := Finset.sum_ite_eq' (ι := A) (M := ℚ) Finset.univ (obs z) (fun b : A => w y z)
     simpa using h
   rw [show (∑ z : M, ∑ b : A, if obs z = b then w y z else 0) = ∑ z : M, w y z by
     refine Finset.sum_congr rfl ?_
@@ -80,7 +80,7 @@ theorem sum_sq_le_sq_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
             simp [Finset.mul_sum]
       _ = ∑ p : ι × ι, f p.1 * f p.2 := by
             rw [Fintype.sum_prod_type]
-  have hdiag : (∑ p in Finset.univ.filter (fun p : ι × ι => p.1 = p.2), f p.1 * f p.2)
+  have hdiag : (∑ p ∈ Finset.univ.filter (fun p : ι × ι => p.1 = p.2), f p.1 * f p.2)
       = ∑ i : ι, f i ^ 2 := by
     refine Finset.sum_bij (fun p hp => p.1) ?_ ?_ ?_ ?_
     · intro p hp
@@ -95,7 +95,7 @@ theorem sum_sq_le_sq_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
     · intro p hp
       rw [Finset.mem_filter] at hp
       simpa [hp.2, pow_two]
-  have hoff : 0 ≤ ∑ p in Finset.univ.filter (fun p : ι × ι => ¬ p.1 = p.2), f p.1 * f p.2 :=
+  have hoff : 0 ≤ ∑ p ∈ Finset.univ.filter (fun p : ι × ι => ¬ p.1 = p.2), f p.1 * f p.2 :=
     Finset.sum_nonneg (fun p hp => mul_nonneg (hf0 p.1) (hf0 p.2))
   rw [hpair]
   rw [← Finset.sum_filter_add_sum_filter_not (s := Finset.univ) (fun p : ι × ι => p.1 = p.2)]

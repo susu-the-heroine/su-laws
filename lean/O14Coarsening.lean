@@ -37,7 +37,7 @@ theorem coarsening_le (hq0 : ∀ i, 0 ≤ q i) : (∑ i : I, q i ^ 2) ≤ ∑ b 
       rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)]
       refine Finset.sum_congr rfl ?_
       intro i hi
-      have h := Finset.sum_ite_eq' (α := B) (β := ℚ) Finset.univ (f i) (fun b : B => q i ^ 2)
+      have h := Finset.sum_ite_eq' (ι := B) (M := ℚ) Finset.univ (f i) (fun b : B => q i ^ 2)
       simpa using h]
   calc
     ∑ i : I, q i ^ 2 = ∑ b : B, ∑ i : I, (if f i = b then q i ^ 2 else 0) := hdiag

@@ -53,8 +53,7 @@ theorem singleTailSharp {J : Fin m → ℝ} {c : ℝ} (hJ0 : ∀ a, 0 ≤ J a) (
     _ ≤ 2 * Real.exp (-(((n : ℝ) * t) ^ 2 / (2 * (n : ℝ)))) := hh
     _ = 2 * Real.exp (-(n * t ^ 2 / 2)) := by
             rw [show (((n : ℝ) * t) ^ 2 / (2 * (n : ℝ))) = n * t ^ 2 / 2 by
-              field_simp [hn0, mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hn0]
-              ring]
+              field_simp [hn0, mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hn0]]
 
 /-- 三经验频率联合集中 + 守恒缺陷总界（尖常数版）。 -/
 theorem DCjointTailSharp (Jm J0 J1 : Fin m → ℝ) (mt q0t q1t : ℝ)

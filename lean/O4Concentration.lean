@@ -96,6 +96,7 @@ theorem sumCentered (J : Fin m → ℝ) (hm : 0 < m) : ∑ a, cen J a = 0 := by
   rw [Finset.sum_sub_distrib]
   rw [Finset.sum_const, nsmul_eq_mul]
   field_simp [hm0]
+  simp [Fintype.card_fin]
 
 /-! ## 3. 坐标提取 -/
 
@@ -182,7 +183,6 @@ theorem T_succ (J : Fin m → ℝ) (hm : 0 < m) (n : ℕ) :
       (fun ω => (∑ i : Fin (n + 1), cen J (ω i)) ^ 2)
       (fun p => (cen J p.1 + ∑ i : Fin n, cen J (p.2 i)) ^ 2) (by
         intro ω
-        dsimp
         rw [hsplit ω]
         rfl)]
   rw [Fintype.sum_prod_type]

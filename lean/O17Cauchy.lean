@@ -42,7 +42,9 @@ theorem decreasing_bounded_cauchy (C : ℕ → ℚ)
       induction j with
       | zero =>
           have hs0 : ε < C 0 - C (Ns 1) := by
-            simpa using hstep 0
+            have hstep0 := hstep 0
+            rw [show Ns 0 = 0 by rfl] at hstep0
+            exact hstep0
           simpa using hs0
       | succ j ih =>
           have hs : ε < C (Ns (j + 1)) - C (Ns (j + 1 + 1)) := hstep (j + 1)

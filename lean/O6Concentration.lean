@@ -93,7 +93,7 @@ theorem T4_succ (J : Fin m → ℝ) (hm : 0 < m) (n : ℕ) :
           refine Fintype.sum_equiv e (fun ω => (S J (n + 1) ω) ^ 4) (fun p => (S J (n + 1) (e.symm p)) ^ 4) ?_
           intro ω
           congr 1
-          exact (Equiv.symm_apply_apply e ω).symm
+          simp [Equiv.symm_apply_apply]
     _ = ∑ p : Fin m × (Fin n → Fin m), ((S J n p.2) ^ 4 + 4 * cen J p.1 * (S J n p.2) ^ 3 + 6 * cen J p.1 ^ 2 * (S J n p.2) ^ 2 + 4 * cen J p.1 ^ 3 * (S J n p.2) + cen J p.1 ^ 4) := by
           refine Finset.sum_congr rfl ?_
           intro p hp
@@ -317,8 +317,7 @@ theorem fourthMomentTail (J : Fin m → ℝ) (hm : 0 < m) (hJ0 : ∀ a, 0 ≤ J 
             exact (Nat.ne_of_gt hm) (Nat.cast_eq_zero.mp h)
           have hmnp : (m : ℝ) ^ n ≠ 0 := pow_ne_zero n hm0
           rw [show 3 * (n : ℝ) ^ 2 / t ^ 4 = (3 * (n : ℝ) ^ 2 * (m : ℝ) ^ n) / ((m : ℝ) ^ n * t ^ 4) by
-            field_simp [hmnp, pow_ne_zero 4 ht.ne']
-            ring]
+            field_simp [hmnp, pow_ne_zero 4 ht.ne']]
           exact div_le_div_of_nonneg_right hT4 (le_of_lt (mul_pos (pow_pos (Nat.cast_pos.mpr hm) n) ht4))
 
 end
