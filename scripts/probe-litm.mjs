@@ -16,20 +16,26 @@ const trials = parseInt(process.argv[4] || '100', 10)
 const seed = parseInt(process.argv[5] || '1', 10)
 const BASE = 'http://127.0.0.1:11434'
 
-// v3.2（2026-12-12 苏苏侠定名）：事实名用 susuxia 的字母重排。
-// 旧版 α116 这类带数字的名字会被弱模型把"名字里的编号"当答案（位置 0 答「116」），
-// 压出假悬崖。susuxia 七个字母（s,s,u,u,x,i,a）共 1260 个不同排列，
-// 字典序取 120 个等距排列做名字：纯字母、零数字、可复现，编号路径消失。
-function* permutationsOf(arr) {
-  if (arr.length <= 1) { yield arr; return }
-  for (let i = 0; i < arr.length; i++) {
-    const rest = arr.slice(0, i).concat(arr.slice(i + 1))
-    for (const p of permutationsOf(rest)) yield [arr[i], ...p]
+// v3.3（2026-12-12 诗岚对照实验）：事实名用互不为重排的随机纯字母名。
+// v3.2 的 susuxia 变位词：120 个名字共享同一组字母，弱模型认不出行与行，
+// 整条曲线被压成 0–25% 噪声（对照结论，位置 44 还出 0.0%）。
+// 名字生成：mulberry32(7919) 固定种子随机取 7 个不同字母，按「排序后相同」去重，
+// 保证没有两个名字互为变位词，纯字母零数字，可复现。
+// susuxia 品牌不进事实名，保留在输出行、文件头与水印。
+const NAME_RNG = mulberry32(7919)
+const NAMES = []
+{
+  const seen = new Set()
+  while (NAMES.length < 120) {
+    const letters = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z']
+    for (let i = letters.length - 1; i > 0; i--) {
+      const j = Math.floor(NAME_RNG() * (i + 1)); [letters[i], letters[j]] = [letters[j], letters[i]]
+    }
+    const name = letters.slice(0, 7).join('')
+    const key = name.split('').sort().join('')
+    if (!seen.has(key)) { seen.add(key); NAMES.push(name) }
   }
 }
-const ALL_NAMES = [...new Set([...permutationsOf('susuxia'.split(''))].map((p) => p.join('')))]
-ALL_NAMES.sort()
-const NAMES = Array.from({ length: 120 }, (_, i) => ALL_NAMES[Math.floor((i * ALL_NAMES.length) / 120)])
 const FACTS = Array.from({ length: 120 }, (_, i) => ({
   name: NAMES[i],
   value: `V${(i * 7919) % 100000}`,
